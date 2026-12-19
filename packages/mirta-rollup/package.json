@@ -52,9 +52,9 @@
     "build:mono": "rollup -c --configPlugin typescript={tsconfig:\\\"./tsconfig.build.json\\\"}"
   },
   "dependencies": {
-    "@babel/core": "^7.29.0",
-    "@babel/preset-env": "^7.29.2",
-    "@babel/plugin-transform-spread": "^7.28.6",
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/plugin-transform-spread": "^8.1.6",
     "@dotenvx/dotenvx": "^1.75.1",
     "@mirta/basics": "workspace:*",
     "@mirta/env-loader": "workspace:*",
@@ -68,7 +68,7 @@
     "@rollup/plugin-typescript": "^12.4.0",
     "babel-plugin-array-includes": "^2.0.3",
     "del": "^8.0.1",
-    "magic-string": "^0.30.21",
+    "magic-string": "^1.5.1",
     "rollup-plugin-dts": "^6.5.1",
     "find-up": "^8.0.0"
   },

@@ -59,7 +59,7 @@
     "eslint-plugin-workspaces": "^0.12.1",
     "find-up": "^8.0.0",
     "globals": "^17.15.0",
-    "magic-string": "^0.30.21",
+    "magic-string": "^1.5.1",
     "lint-staged": "^17.7.0",
     "rollup": "^4.71.1",
     "rollup-plugin-dts": "^6.5.1",
