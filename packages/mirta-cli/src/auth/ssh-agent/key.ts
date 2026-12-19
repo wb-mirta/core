@@ -96,7 +96,8 @@ export async function addKeyAsync(path: KeyPath, context: AuthContext): Promise<
       },
       stdio: STDIO_PASSPHRASE,
       cancelCodes: [2, 130],
-    });
+    }
+  );
 
   logger.debug('SSH key added to ssh-agent');
 

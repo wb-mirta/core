@@ -20,7 +20,8 @@ async function run() {
     '--filter=./examples/*/*',
 
     // Выполняем сборку в режиме монорепозитория
-    'run', 'build:mono',
+    'run',
+    'build:mono',
 
   ], {
     shell: true,

@@ -14,13 +14,13 @@ describe('daitchMokotoffLite', () => {
 
     it('should return 000000 for null', () => {
 
-      expect(daitchMokotoffLite(null as unknown as string)).toBe('000000');
+      expect(daitchMokotoffLite(null)).toBe('000000');
 
     });
 
     it('should return 000000 for undefined', () => {
 
-      expect(daitchMokotoffLite(undefined as unknown as string)).toBe('000000');
+      expect(daitchMokotoffLite(undefined)).toBe('000000');
 
     });
 

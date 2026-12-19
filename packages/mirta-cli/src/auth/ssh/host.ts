@@ -118,7 +118,8 @@ export async function fetchHostKeyAsync(
 
     result = await context.runAsync('ssh-keyscan', [
       // Приоритет ключей
-      '-t', HOST_KEY_PRIORITY.join(','),
+      '-t',
+      HOST_KEY_PRIORITY.join(','),
       // Хэшировать хост, таймаут выполнения 5 секунд
       '-HT5',
       // Сканируемый хост
@@ -151,10 +152,13 @@ export async function fetchHostKeyAsync(
       continue;
 
     const fingerprintResult = await context.runAsync(
-      'ssh-keygen', ['-lf', '-'], {
+      'ssh-keygen',
+      ['-lf', '-'],
+      {
         stdio: STDIO_PIPED,
         input: `${type} ${key}`,
-      });
+      }
+    );
 
     const fingerprint = fingerprintResult
       .stdout.trim().split(/\s+/)[1] as string | undefined;
@@ -167,8 +171,7 @@ export async function fetchHostKeyAsync(
   }
 
   keys.sort((a, b) =>
-    HOST_KEY_PRIORITY.indexOf(a.type) - HOST_KEY_PRIORITY.indexOf(b.type)
-  );
+    HOST_KEY_PRIORITY.indexOf(a.type) - HOST_KEY_PRIORITY.indexOf(b.type));
 
   return keys[0];
 

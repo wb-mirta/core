@@ -26,7 +26,8 @@ defineVirtualDevice(deviceName, {
       enum: {
         1: { 'en': 'Normal', 'ru': 'В норме' },
         2: { 'en': 'Warning', 'ru': 'Внимание' },
-        3: { 'en': 'Crash', 'ru': 'Авария' } },
+        3: { 'en': 'Crash', 'ru': 'Авария' },
+      },
     },
   },
 });

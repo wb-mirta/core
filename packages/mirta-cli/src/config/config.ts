@@ -129,7 +129,7 @@ export async function readConfigAsync(rootDir: string, pathInput: string): Promi
 
     const content = await readFile(configPath, 'utf-8');
 
-    return parseConfigJson(content) as MirtaConfig;
+    return parseConfigJson(content);
 
   }
   catch (e: unknown) {

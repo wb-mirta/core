@@ -184,7 +184,8 @@ function createStore<
         return true;
 
       },
-    });
+    }
+  );
 
   // Привязка действий к контексту `actionThis`
   const actions: Record<string, unknown> = {};

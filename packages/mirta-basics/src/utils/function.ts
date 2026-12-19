@@ -186,7 +186,7 @@ export function throttle<TArgs extends unknown[]>(
   callback: (...args: TArgs) => void,
   wait: number,
   options: ThrottleOptions = {}
-) {
+): ThrottledFunc<TArgs> {
 
   const { leading = true, trailing = true } = options;
 
@@ -194,6 +194,6 @@ export function throttle<TArgs extends unknown[]>(
     leading,
     trailing,
     maxWait: wait,
-  }) as ThrottledFunc<TArgs>;
+  });
 
 }

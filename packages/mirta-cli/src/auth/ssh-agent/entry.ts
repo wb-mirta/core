@@ -21,7 +21,8 @@ export async function hasEntryAsync(
 ): Promise<boolean> {
 
   const response = await context.runAsync(
-    'ssh-add', ['-l'],
+    'ssh-add',
+    ['-l'],
     {
       env: {
         SSH_AUTH_SOCK,

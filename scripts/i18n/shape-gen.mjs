@@ -173,7 +173,7 @@ async function generate() {
     const sortedKeys = validEntries.map(([key]) => key).sort();
 
     const messagesBody = sortedKeys
-      .map(key => `${indent}'${key}': string`)
+      .map(key => `${indent}'${key}': string;`)
       .join('\n');
 
     const variablesBody = sortedKeys
@@ -181,12 +181,12 @@ async function generate() {
 
         const varTypes = variables[key];
 
-        const props = Object.entries(varTypes).map(([varName, type]) => `${indent}  '${varName}': ${type}`);
+        const props = Object.entries(varTypes).map(([varName, type]) => `${indent}  '${varName}': ${type};`);
 
         if (props.length === 0)
-          return `${indent}'${key}': {}`;
+          return `${indent}'${key}': {};`;
 
-        return `${indent}'${key}': {\n${props.join('\n')}\n${indent}}`;
+        return `${indent}'${key}': {\n${props.join('\n')}\n${indent}};`;
 
       })
       .join('\n');
@@ -216,7 +216,7 @@ async function generate() {
  *
  * Контракт локализации \`${pkg.name ?? basename(cwd)}\` для подсистемы \`@mirta/i18n\`.
  *
- * Автоматически сгенерирован на основе \`./locales/en-US.json\`.
+ * Сгенерирован на основе \`./locales/en-US.json\`.
  *
  * Используется в \`initLocalization<LocaleShape>\`.
  *
@@ -226,16 +226,16 @@ export interface LocaleShape {
   /** Локализованные строки (ICU MessageFormat). */
   messages: {
 ${messagesBody}
-  }
+  };
 
   /** Обязательные переменные для каждого сообщения. */
   variables: {
 ${variablesBody}
-  }
+  };
 
 }
 
-// Машинночитаемый маркер (не удалять)
+// Машиночитаемый маркер (не удалять)
 // GENERATED: i18n-shape-gen:v1
 `;
 

@@ -46,23 +46,21 @@ function buildPackage(workspace: string, input: string | string[] = 'src/index.t
 
 const configs = [
 
-  ...buildPackage('mirta-basics',
-    [
-      'src/index.ts',
-      'src/fuzzy/index.ts',
-      'src/array/index.ts',
-      'src/object/index.ts',
-    ]),
+  ...buildPackage('mirta-basics', [
+    'src/index.ts',
+    'src/fuzzy/index.ts',
+    'src/array/index.ts',
+    'src/object/index.ts',
+  ]),
   ...buildPackage('mirta-env-loader'),
   ...buildPackage('mirta-package'),
   ...buildPackage('mirta-workspace'),
   ...buildPackage('mirta-i18n'),
-  ...buildPackage('mirta-rollup',
-    [
-      'src/index.ts',
-      'src/config.ts',
-      'src/config-package.ts',
-    ]),
+  ...buildPackage('mirta-rollup', [
+    'src/index.ts',
+    'src/config.ts',
+    'src/config-package.ts',
+  ]),
 
   ...buildPackage('mirta-staged-args'),
 
@@ -70,13 +68,11 @@ const configs = [
 
   ...buildPackage('mirta-polyfills'),
   ...buildPackage('mirta'),
-  ...buildPackage('mirta-testing',
-    [
-      'src/index.ts',
-      'src/config/index.ts',
-      'src/setup/global.ts',
-    ]),
-
+  ...buildPackage('mirta-testing', [
+    'src/index.ts',
+    'src/config/index.ts',
+    'src/setup/global.ts',
+  ]),
 ];
 
 export default configs;

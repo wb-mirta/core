@@ -49,8 +49,7 @@ export class StoreError extends Error {
         // eslint-disable-next-line @typescript-eslint/unbound-method
         ? StoreError.getScoped
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        : StoreError.get
-      );
+        : StoreError.get);
 
   }
 
@@ -110,13 +109,15 @@ export class StoreError extends Error {
    * const error = StoreError.get('alreadyDefined')
    * ```
    */
-  static get<T extends keyof typeof StoreError['codeMappings']>(
-    code: T,
-    ...args: Parameters<typeof StoreError['codeMappings'][T]>
+  static get<TKey extends keyof typeof StoreError['codeMappings']>(
+    code: TKey,
+    ...args: Parameters<typeof StoreError['codeMappings'][TKey]>
   ): StoreError {
 
     const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+      = this.codeMappings[code] as (
+        ...args: Parameters<typeof StoreError['codeMappings'][TKey]>
+      ) => string;
 
     const message = messageFn(...args);
 
@@ -153,7 +154,9 @@ export class StoreError extends Error {
   ): StoreError {
 
     const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+      = this.codeMappings[code] as (
+        ...args: Parameters<typeof StoreError['codeMappings'][TKey]>
+      ) => string;
 
     const message = messageFn(...args);
 
