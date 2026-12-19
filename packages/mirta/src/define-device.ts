@@ -74,7 +74,8 @@ type VirtualControlDef = Expand<
     lazyInit?: boolean;
     /** Порядок следования полей */
     order?: number;
-  }>;
+  }
+>;
 
 /** Набор контролов, не поддерживающий переопределение. */
 type Controls
@@ -205,10 +206,10 @@ type PropMethod<TProp, TConstructor = unknown> = [TProp] extends [
   ? { new (): TConstructor; (): TProp; readonly prototype: TConstructor } // Create Function like constructor
   : never;
 
-type PropConstructor<TProp = unknown>
-  = | (new(...args: unknown[]) => TProp & {})
-    | (() => TProp)
-    | PropMethod<TProp>;
+type PropConstructor<TProp = unknown> =
+  | (new(...args: unknown[]) => TProp & {})
+  | (() => TProp)
+  | PropMethod<TProp>;
 
 /**
  * Тип параметра контрола.
@@ -589,15 +590,13 @@ function createDevice<
     const controlDef = controlDefs[key] as VirtualControlDef;
     const controlId = controlDef.controlId ?? key;
 
-    const control = createControl({ deviceType, deviceId, isReady: true }, controlId, {
+    controls[key] = createControl({ deviceType, deviceId, isReady: true }, controlId, {
       type: controlDef.type,
       changePolicy: controlDef.changePolicy ?? ChangePolicies.Default,
       defaultValue: controlDef.defaultValue,
       forceDefault: controlDef.forceDefault,
       lazyInit: controlDef.lazyInit,
     });
-
-    controls[key] = control;
 
   });
 
@@ -721,7 +720,8 @@ export function defineVirtualDevice<
     {},
     {
       title: {
-        type: Object as PropType<WbRules.Title>, defaultValue: () => {
+        type: Object as PropType<WbRules.Title>,
+        defaultValue: () => {
 
           const match = /\/([^/]+?)(?:\.js)?$/.exec(__filename);
           return `Virtual #${getNextVirtualNumberPadded()}${match?.[1] ? ` at '${match[1]}'` : ''}`;

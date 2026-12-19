@@ -25,7 +25,8 @@ export async function removeTokenAsync(
   try {
 
     await context.runAsync(
-      'ssh-add', ['-qe', path],
+      'ssh-add',
+      ['-qe', path],
       {
         env: {
           SSH_AUTH_SOCK,
@@ -103,7 +104,8 @@ export async function addTokenAsync(
       },
       stdio: STDIO_INTERACTIVE,
       cancelCodes: [2, 130],
-    });
+    }
+  );
 
   logger.debug('PKCS#11 token added to ssh-agent');
 
