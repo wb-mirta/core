@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@dotenvx/dotenvx": "^1.75.1",
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@eslint/json": "^1.2.0",
     "@mirta/cli": "workspace:*",
     "@mirta/globals": "workspace:*",
