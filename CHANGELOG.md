@@ -1,3 +1,12 @@
+## [0.5.4](https://github.com/wb-mirta/core/compare/v0.5.3...v0.5.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **create-mirta:** pnpm build ([#280](https://github.com/wb-mirta/core/issues/280)) ([fe99acb](https://github.com/wb-mirta/core/commit/fe99acb24d9ddd2e307649fdfd8a13f66a914779))
+
+
+
 ## [0.5.3](https://github.com/wb-mirta/core/compare/v0.5.2...v0.5.3) (2026-05-08)
 
 

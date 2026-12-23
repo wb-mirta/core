@@ -3,7 +3,7 @@
     "test": "vitest run --config @mirta/testing/config"
   },
   "devDependencies": {
-    "@mirta/testing": "0.5.3",
+    "@mirta/testing": "0.5.4",
     "vitest": "^4.1.12",
     "vitest-mock-extended": "^4.0.0"
   }
