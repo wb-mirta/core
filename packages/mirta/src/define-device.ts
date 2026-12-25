@@ -24,19 +24,21 @@ interface ControlType<TControl, TValue> {
  * Служит механизмом безопасного преобразования типов контролов
  * в конкретные типы значений.
  **/
-type TypeMapper<K extends keyof WbRules.TypeMappings = keyof WbRules.TypeMappings>
-  = K extends infer TControl
-    ? ControlType<TControl, WbRules.TypeMappings[K]>
-    : never;
+type TypeMapper<K extends WbRules.ControlType = WbRules.ControlType> = {
+  [P in K]: ControlType<P, WbRules.TypeMappings[P]>;
+}[K];
 
-type VirtualTypeMapper<K extends keyof WbRules.TypeMappings = keyof WbRules.TypeMappings>
-  = K extends infer TControl
-    ? (
-        ControlType<TControl, WbRules.TypeMappings[K]>
-        // Добавляет расширенные свойства, соответственно типу контрола.
-        & WbRules.ControlTypeExtension<TControl>
-      )
-    : never;
+/**
+ * Преобразует типы контролов для виртуальных устройств,
+ * добавляя расширенные свойства (min, max, precision, enum и др.).
+ */
+type VirtualTypeMapper<K extends WbRules.ControlType = WbRules.ControlType> = {
+  [P in K]: ControlType<P, WbRules.TypeMappings[P]>
+    & Omit<
+      WbRules.ControlOptionsOfType<P>,
+      keyof WbRules.BaseControlOptions | 'type' | 'value'
+    >;
+}[K];
 
 interface BaseControlDef {
   /** Идентификатор контрола. Если не указан, используется название свойства. */

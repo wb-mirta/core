@@ -19,6 +19,12 @@
     ".": {
       "types": "./types/index.d.ts"
     },
+    "./wb20": {
+      "types": "./types/index.d.ts"
+    },
+    "./wb30": {
+      "types": "./types/wb30/index.d.ts"
+    },
     "./eslint": {
       "default": "./eslint/index.js",
       "types": "./eslint/index.d.ts"

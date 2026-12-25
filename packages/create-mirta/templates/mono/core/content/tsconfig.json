@@ -4,7 +4,7 @@
     "rootDir": ".",
     "baseUrl": ".",
     "types": [
-      "@mirta/globals",
+      "@mirta/globals/wb20",
       "node"
     ]
   },

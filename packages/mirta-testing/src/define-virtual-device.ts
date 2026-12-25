@@ -1,5 +1,5 @@
 import { mock } from 'vitest-mock-extended';
-import { useGetDevice } from './get-device';
+import { useGetDevice } from '#get-device';
 import { SimulatorInstance } from '#types';
 import { setValueSilent } from '#dev';
 
@@ -11,11 +11,15 @@ export function createInstance(): SimulatorInstance {
 
     global.defineVirtualDevice = (deviceId, options) => {
 
-      const controls = Object.keys(options.cells);
+      const rawControls = 'cells' in options
+        ? options.cells
+        : options.controls;
+
+      const controls = Object.keys(rawControls);
 
       for (const controlName of controls) {
 
-        const value = options.cells[controlName].value;
+        const value = rawControls[controlName].value;
 
         if (value !== undefined)
           setValueSilent(`${deviceId}/${controlName}`, value);

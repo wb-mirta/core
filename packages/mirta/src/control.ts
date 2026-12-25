@@ -89,7 +89,7 @@ export interface Control<TValue> {
 export type MaybeReadonlyControl<TValue, TReadonly extends boolean | undefined>
   = ReadonlyPropWhen<Control<TValue>, 'value', TReadonly>;
 
-const typeMappings = {
+const typeMappings: Partial<Record<WbRules.ControlType, string>> = {
   'text': 'string',
   'value': 'number',
   'switch': 'boolean',
