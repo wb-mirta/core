@@ -10,7 +10,7 @@
 declare function spawn(
   cmd: string,
   args: string[],
-  options: WbRules.SpawnOptions | WbRules.ExitCallback
+  options?: WbRules.SpawnOptions | WbRules.ExitCallback
 ): void;
 
 /**
