@@ -21,14 +21,14 @@
       "types": "./types/index.d.ts"
     },
     "./wb20": {
-      "types": "./types/index.d.ts"
+      "types": "./types/wb20/index.d.ts"
     },
     "./wb30": {
       "types": "./types/wb30/index.d.ts"
     },
     "./eslint": {
-      "default": "./eslint/index.js",
-      "types": "./eslint/index.d.ts"
+      "types": "./eslint/index.d.ts",
+      "default": "./eslint/index.js"
     }
   },
   "homepage": "https://github.com/wb-mirta/core/tree/latest/packages/mirta-globals#readme",
