@@ -14,7 +14,7 @@ declare namespace WbRules {
   interface WebhookOptions {
     /** Полный URL целевого ресурса. */
     url: string;
-    /** HTTP-метод (по умолчанию `POST` при наличии `body`, иначе `GET`). */
+    /** HTTP-метод (по умолчанию `POST`). */
     method?: string;
     /** Тело запроса (объекты автоматически сериализуются в JSON). */
     body?: string | object;
@@ -95,6 +95,23 @@ declare namespace WbRules {
       chatId: string,
       text: string,
       options?: TelegramMessageOptions,
+      callback?: NotifyCallback
+    ): void;
+
+    /**
+     * Отправляет сообщение в указанный чат или канал Telegram.
+     *
+     * @param token Токен бота Telegram.
+     * @param chatId Идентификатор чата или `@username` канала.
+     * @param text Текст сообщения.
+     * @param callback Коллбэк завершения отправки.
+     *
+     * @since 0.5.5
+     **/
+    sendTelegramMessage(
+      token: string,
+      chatId: string,
+      text: string,
       callback?: NotifyCallback
     ): void;
 

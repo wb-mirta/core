@@ -484,6 +484,12 @@ declare namespace WbRules {
    **/
   type ControlOptionsMap = Record<string, ControlOptions>;
 
+  /**
+   * Словарь описаний контролов виртуального устройства.
+   * @deprecated Используйте {@link ControlOptionsMap}
+   **/
+  type ControlOptionsTree = ControlOptionsMap;
+
   /** Конфигурация устройства при вызове {@link defineVirtualDevice}. */
   type DeviceOptions =
     | { title: Title; cells: ControlOptionsMap }
@@ -599,11 +605,13 @@ declare namespace WbRules {
     /** Возвращает текущее значение контрола устройства по его имени. */
     getCellValue(cellName: string): MqttValue;
 
-    /** Записывает новое значение известного контрола устройства. */
-    setCellValue<K extends keyof TControls & string>(cellName: K, value: ControlValueType<TControls[K]['type']>): void;
-
     /** Записывает новое значение контрола устройства. */
-    setCellValue(cellName: string, value: MqttValue): void;
+    setCellValue<K extends string>(
+      cellName: K,
+      value: K extends keyof TControls
+        ? ControlValueType<TControls[K]['type']>
+        : MqttValue
+    ): void;
 
     /** Возвращает объект контрола по имени или `undefined`, если он не найден. */
     getControl<K extends keyof TControls & string>(
