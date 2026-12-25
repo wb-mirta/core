@@ -166,7 +166,7 @@ declare namespace WbRules {
   }
   & Record<`${string}/${string}#error`, string>
   & Record<`${string}/${string}`, MqttValue>
-  & Record<string, Record<string, MqttValue>>;
+  & Record<string, MqttValue | Record<string, MqttValue>>;
 
   /** Объект описания правила. */
   interface RuleOptions {

@@ -89,14 +89,36 @@ export interface Control<TValue> {
 export type MaybeReadonlyControl<TValue, TReadonly extends boolean | undefined>
   = ReadonlyPropWhen<Control<TValue>, 'value', TReadonly>;
 
-const typeMappings: Partial<Record<WbRules.ControlType, string>> = {
-  'text': 'string',
-  'value': 'number',
+const typeMappings: Record<WbRules.ControlType, string> = {
   'switch': 'boolean',
-  'pushbutton': 'boolean',
-  'rgb': 'string',
-  'range': 'number',
+  'wo-switch': 'boolean',
   'alarm': 'boolean',
+  'pushbutton': 'boolean',
+
+  'text': 'string',
+  'rgb': 'string',
+
+  'value': 'number',
+  'range': 'number',
+  'unixtime': 'number',
+  'temperature': 'number',
+  'rel_humidity': 'number',
+  'atmospheric_pressure': 'number',
+  'rainfall': 'number',
+  'wind_speed': 'number',
+  'power': 'number',
+  'power_consumption': 'number',
+  'voltage': 'number',
+  'water_flow': 'number',
+  'water_consumption': 'number',
+  'resistance': 'number',
+  'concentration': 'number',
+  'pressure': 'number',
+  'lux': 'number',
+  'sound_level': 'number',
+  'heat_power': 'number',
+  'heat_energy': 'number',
+  'current': 'number',
 } as const;
 
 /**
