@@ -29,6 +29,14 @@
     "./eslint": {
       "types": "./eslint/index.d.ts",
       "default": "./eslint/index.js"
+    },
+    "./wb20/eslint": {
+      "types": "./eslint/wb20/index.d.ts",
+      "default": "./eslint/wb20/index.js"
+    },
+    "./wb30/eslint": {
+      "types": "./eslint/wb30/index.d.ts",
+      "default": "./eslint/wb30/index.js"
     }
   },
   "homepage": "https://github.com/wb-mirta/core/tree/latest/packages/mirta-globals#readme",
