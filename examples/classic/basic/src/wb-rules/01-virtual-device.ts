@@ -6,7 +6,7 @@
 const deviceName = 'my-virtual-device';
 
 // Создаем виртуальный девайс для отображения в веб-интерфейсе.
-defineVirtualDevice(deviceName, {
+const device = defineVirtualDevice(deviceName, {
   title: {
     'en': 'My Virtual Device',
     'ru': 'Мое виртуальное устройство',
@@ -32,10 +32,14 @@ defineVirtualDevice(deviceName, {
   },
 });
 
+// Вариант установки значения через API устройства.
+device.getControl('state')?.setValue(1);
+
 defineRule({
   whenChanged: deviceName + '/value',
   then: function (newValue) {
 
+    // Вариант установки значения через глобальный объект dev.
     dev[`${deviceName}/state`] = newValue;
 
   },

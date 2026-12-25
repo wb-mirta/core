@@ -61,7 +61,7 @@ declare function changed<
 >(
   control: TControl,
   timeoutMs?: number
-): Promise<WbRules.ControlValueOfType<WbControls[TControl]>>;
+): Promise<WbRules.ControlValueType<WbControls[TControl]>>;
 
 declare function changed<
   TValue extends WbRules.MqttValue = WbRules.MqttValue

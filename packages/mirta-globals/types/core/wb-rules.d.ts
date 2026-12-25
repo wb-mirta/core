@@ -9,9 +9,7 @@ declare namespace WbRules {
 
   /**
    * Набор методов для логирования.
-   *
    * @since 0.3.2
-   *
    **/
   interface LogMethods {
 
@@ -144,7 +142,6 @@ declare namespace WbRules {
    * - `2` — ровно один раз (четырёхшаговый обмен, без потерь и дублей).
    *
    * @since 0.5.5
-   *
    **/
   type MqttQoS = 0 | 1 | 2;
 
@@ -162,7 +159,7 @@ declare namespace WbRules {
 
   /** Реестр доступа к контролам устройств и их значениям. */
   type Dev = {
-    [K in keyof WbControls]: ControlValueOfType<WbControls[K]>;
+    [K in keyof WbControls]: ControlValueType<WbControls[K]>;
   }
   & Record<`${string}/${string}#error`, string>
   & Record<`${string}/${string}`, MqttValue>
@@ -185,7 +182,7 @@ declare namespace WbRules {
      * @param newValue Новое значение отслеживаемого контрола.
      * @param deviceId Идентификатор устройства, сгенерировавшего событие.
      * @param controlId Идентификатор контрола, по которому произошло событие.
-     */
+     **/
     then(
       newValue: MqttValue,
       deviceId?: string,
@@ -209,14 +206,13 @@ declare namespace WbRules {
    * ```
    *
    * @since 0.4.0
-   */
+   **/
   type RuleHandle = Branded<number, 'WbRules.RuleHandle'>;
 
   /**
    * Соответствие стандартного типа контрола Wiren Board его типу значения.
-   *
    * @since 0.0.4
-   */
+   **/
   interface TypeMappings {
     /** Переключатель (доступен для записи по умолчанию). */
     'switch': boolean;
@@ -278,31 +274,30 @@ declare namespace WbRules {
 
   /**
    * Известный тип контрола устройства.
-   *
    * @since 0.5.5
-   */
+   **/
   type ControlType = keyof TypeMappings;
 
   /**
    * Извлекает тип контрола из реестра {@link WbControls} по его ключу.
-   *
    * @since 0.5.5
-   */
+   **/
   type ControlTypeByKey<K extends keyof WbControls>
     = WbControls[K] extends ControlType ? WbControls[K] : ControlType;
 
-  /** Известный или произвольный строковый тип контрола с сохранением автодополнения. */
+  /**
+   * Известный или произвольный строковый тип контрола с сохранением автодополнения.
+   * @since 0.5.5
+   **/
   type MaybeControlType = ControlType | (string & {});
 
   /**
-   * Объединение всех возможных типов значений контролов.
-   *
+   * Выводит тип значения по типу контрола.
    * @since 0.5.5
-   */
-  type ControlValue = TypeMappings[ControlType];
-
-  /** Выводит тип значения по типу контрола. */
-  type ControlValueOfType<TControl extends MaybeControlType = ControlType>
+   **/
+  type ControlValueType<
+    TControl extends MaybeControlType = ControlType
+  >
     = TControl extends ControlType
       ? TypeMappings[TControl]
       : MqttValue;
@@ -312,7 +307,7 @@ declare namespace WbRules {
     TControl extends MaybeControlType = ControlType
   > {
     /** Новое значение контрола. */
-    value: ControlValueOfType<TControl>;
+    value: ControlValueType<TControl>;
 
     /** Уведомить правила об изменении значения (по умолчанию `true`). */
     notify?: boolean;
@@ -323,6 +318,185 @@ declare namespace WbRules {
 
   /** Словарь локализованных заголовков по кодам языков. */
   type TitleLocalized = Record<string, string>;
+
+  /**
+   * Базовые определения контрола.
+   * @since 0.1.0
+   * @deprecated Используйте {@link ControlOptionsOfType}
+   **/
+  interface BaseControlType<TControl, TValue> {
+    /** Тип контрола, публикуемый в MQTT-топике. */
+    type: TControl;
+    /** Значение по умолчанию. */
+    value?: TValue;
+  }
+
+  /**
+   * Общие параметры конфигурации контрола.
+   * @since 0.5.5
+   **/
+  interface BaseControlOptions {
+    /* Заголовок, публикуемый в MQTT-топике (meta/title). */
+    title?: Title;
+
+    /** При true при запуске контроллера всегда сбрасывается в значение по умолчанию вместо последнего сохранённого. */
+    forceDefault?: boolean;
+
+    /** Запрещает изменение значения контрола через интерфейс и MQTT. */
+    readonly?: boolean;
+
+    /**
+     * Откладывает публикацию контрола в MQTT до первого присваивания ему значения.
+     *
+     * @example
+     * ```ts
+     * dev['deviceId/controlId'] = "string"
+     * ```
+     **/
+    lazyInit?: boolean;
+
+    /** Порядок следования контрола в интерфейсе устройства. */
+    order?: number;
+  }
+
+  /**
+   * Дополнительные параметры для числовых контролов.
+   * @since 0.5.5
+   **/
+  interface __NumericControlExtension {
+    /** Минимально допустимое значение. */
+    min?: number;
+    /** Максимально допустимое значение. */
+    max?: number;
+    /** Шаг изменения или количество знаков после запятой. */
+    precision?: number;
+  }
+
+  /**
+   * Дополнительные параметры для универсального числового контрола value.
+   * @since 0.5.5
+   **/
+  interface __ValueControlExtension extends __NumericControlExtension {
+    /** Словарь текстовых подписей к числовым значениям. */
+    enum?: Record<number, Title>;
+    /* Единицы измерения (например, `°C`, "Вт"). */
+    units?: string;
+  }
+
+  /**
+   * Карта расширенных параметров для конкретных типов контролов.
+   * @since 0.5.5
+   **/
+  interface ControlOptionsExtensions {
+    text: {
+      /** Словарь текстовых подписей к строковым значениям. */
+      enum?: Record<string, Title>;
+    };
+    value: __ValueControlExtension;
+    range: __NumericControlExtension;
+  }
+
+  /**
+   * Полный набор допустимых опций для контрола заданного типа `T`
+   * @since 0.5.5
+   **/
+  type ControlOptionsOfType<TControl extends ControlType> = Expand<
+    BaseControlOptions & {
+      /** Тип контрола. */
+      type: TControl;
+      /** Начальное значение контрола. */
+      value?: TypeMappings[TControl];
+    }
+    & (
+      TControl extends keyof ControlOptionsExtensions
+        ? ControlOptionsExtensions[TControl]
+        : TControl extends 'unixtime'
+          ? {}
+          : TypeMappings[TControl] extends number
+            ? __NumericControlExtension
+            : {}
+    )
+  >;
+
+  /**
+   * Возвращает расширенные свойства для указанного типа контрола.
+   * @since 0.1.0
+   * @deprecated Используйте {@link ControlOptionsOfType} или {@link ControlOptionsExtensions}
+   **/
+  type ControlTypeExtension<TControl>
+    = TControl extends keyof ControlOptionsExtensions
+      ? ControlOptionsExtensions[TControl]
+      : {};
+
+  /**
+   * Объединение опций конфигурации для всех типов контролов.
+   * @since 0.5.5
+   **/
+  type ControlOptions = {
+    [K in ControlType]: ControlOptionsOfType<K>
+  }[ControlType];
+
+  /**
+   * Опции контрола типа `text`.
+   * @since 0.3.2
+   **/
+  type TextControlOptions = ControlOptionsOfType<'text'>;
+
+  /**
+   * Опции контрола типа `value`.
+   * @since 0.3.2
+   **/
+  type ValueControlOptions = ControlOptionsOfType<'value'>;
+
+  /**
+   * Опции контрола типа `range`.
+   * @since 0.3.2
+   **/
+  type RangeControlOptions = ControlOptionsOfType<'range'>;
+
+  /**
+   * Опции контрола типа `switch`.
+   * @since 0.3.2
+   **/
+  type SwitchControlOptions = ControlOptionsOfType<'switch'>;
+
+  /**
+   * Опции контрола типа `pushbutton`.
+   * @since 0.3.2
+   **/
+  type PushButtonControlOptions = ControlOptionsOfType<'pushbutton'>;
+
+  /**
+   * Опции контрола типа `rgb`.
+   * @since 0.3.2
+   **/
+  type RgbControlOptions = ControlOptionsOfType<'rgb'>;
+
+  /**
+   * Опции контрола типа `alarm`.
+   * @since 0.3.2
+   **/
+  type AlarmControlOptions = ControlOptionsOfType<'alarm'>;
+
+  /**
+   * Словарь описаний контролов виртуального устройства.
+   * @since 0.5.5
+   **/
+  type ControlOptionsMap = Record<string, ControlOptions>;
+
+  /** Конфигурация устройства при вызове {@link defineVirtualDevice}. */
+  type DeviceOptions =
+    | { title: Title; cells: ControlOptionsMap }
+    | { title: Title; controls: ControlOptionsMap };
+
+  /**
+   * Извлекает словарь контролов из конфигурации виртуального устройства (`cells` или `controls`).
+   * @since 0.5.5
+   **/
+  type __DeviceControls<S extends DeviceOptions>
+    = S extends { cells: infer TControls } | { controls: infer TControls }
+      ? TControls
+      : ControlOptionsMap;
 
   /** Объект управления контролом устройства. */
   interface Control<TControl extends MaybeControlType = ControlType> {
@@ -362,7 +536,7 @@ declare namespace WbRules {
 
     /** Записывает новое значение контрола или объект с флагом уведомления. */
     setValue(
-      value: ControlValueOfType<TControl> | ControlValueOptions<TControl>
+      value: ControlValueType<TControl> | ControlValueOptions<TControl>
     ): void;
 
     /** Возвращает идентификатор контрола. */
@@ -403,185 +577,40 @@ declare namespace WbRules {
     getOrder(): number;
 
     /** Возвращает текущее значение контрола. */
-    getValue(): ControlValueOfType<TControl>;
+    getValue(): ControlValueType<TControl>;
   }
-
-  /**
-   * Базовые определения контрола.
-   * @since 0.1.0
-   * @deprecated Используйте {@link ControlOptionsOfType}
-   *
-   **/
-  interface BaseControlType<TControl, TValue> {
-    /** Тип контрола, публикуемый в MQTT-топике. */
-    type: TControl;
-    /** Значение по умолчанию. */
-    value?: TValue;
-  }
-
-  /**
-   * Общие параметры конфигурации контрола.
-   * @since 0.5.5
-   *
-   **/
-  interface BaseControlOptions {
-    /* Заголовок, публикуемый в MQTT-топике (meta/title). */
-    title?: Title;
-
-    /** При true при запуске контроллера всегда сбрасывается в значение по умолчанию вместо последнего сохранённого. */
-    forceDefault?: boolean;
-
-    /** Запрещает изменение значения контрола через интерфейс и MQTT. */
-    readonly?: boolean;
-
-    /**
-     * Откладывает публикацию контрола в MQTT до первого присваивания ему значения.
-     *
-     * @example
-     * ```ts
-     * dev['deviceId/controlId'] = "string"
-     * ```
-     **/
-    lazyInit?: boolean;
-
-    /** Порядок следования контрола в интерфейсе устройства. */
-    order?: number;
-  }
-
-  /** Дополнительные параметры для числовых контролов. */
-  interface __NumericControlExtension {
-    /** Минимально допустимое значение. */
-    min?: number;
-    /** Максимально допустимое значение. */
-    max?: number;
-    /** Шаг изменения или количество знаков после запятой. */
-    precision?: number;
-  }
-
-  /** Дополнительные параметры для универсального числового контрола value. */
-  interface __ValueControlExtension extends __NumericControlExtension {
-    /** Словарь текстовых подписей к числовым значениям. */
-    enum?: Record<number, Title>;
-    /* Единицы измерения (например, `°C`, "Вт"). */
-    units?: string;
-  }
-
-  /**
-   * Карта расширенных параметров для конкретных типов контролов.
-   * @since 0.5.5
-   *
-   **/
-  interface ControlOptionsExtensions {
-    text: {
-      /** Словарь текстовых подписей к строковым значениям. */
-      enum?: Record<string, Title>;
-    };
-    value: __ValueControlExtension;
-    range: __NumericControlExtension;
-  }
-
-  /**
-   * Полный набор допустимых опций для контрола заданного типа `T`
-   *
-   * @since 0.5.5
-   */
-  type ControlOptionsOfType<T extends ControlType> = Expand<
-    BaseControlOptions & {
-      /** Тип контрола. */
-      type: T;
-      /** Начальное значение контрола. */
-      value?: TypeMappings[T];
-    }
-    & (
-      T extends keyof ControlOptionsExtensions
-        ? ControlOptionsExtensions[T]
-        : T extends 'unixtime'
-          ? {}
-          : TypeMappings[T] extends number
-            ? __NumericControlExtension
-            : {}
-    )
-  >;
-
-  /**
-   * Возвращает расширенные свойства для указанного типа контрола.
-   * @since 0.1.0
-   * @deprecated Используйте {@link ControlOptionsOfType} или {@link ControlOptionsExtensions}
-   *
-   **/
-  type ControlTypeExtension<TControl>
-    = TControl extends keyof ControlOptionsExtensions
-      ? ControlOptionsExtensions[TControl]
-      : {};
-
-  /** Объединение опций конфигурации для всех типов контролов. */
-  type ControlOptions = {
-    [K in ControlType]: ControlOptionsOfType<K>
-  }[ControlType];
-
-  /**
-   * Опции контрола типа `text`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type TextControlOptions = ControlOptionsOfType<'text'>;
-
-  /**
-   * Опции контрола типа `value`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type ValueControlOptions = ControlOptionsOfType<'value'>;
-
-  /**
-   * Опции контрола типа `range`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type RangeControlOptions = ControlOptionsOfType<'range'>;
-
-  /**
-   * Опции контрола типа `switch`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type SwitchControlOptions = ControlOptionsOfType<'switch'>;
-
-  /**
-   * Опции контрола типа `pushbutton`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type PushButtonControlOptions = ControlOptionsOfType<'pushbutton'>;
-
-  /**
-   * Опции контрола типа `rgb`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type RgbControlOptions = ControlOptionsOfType<'rgb'>;
-
-  /**
-   * Опции контрола типа `alarm`.
-   *
-   * @since 0.3.2
-   *
-   **/
-  type AlarmControlOptions = ControlOptionsOfType<'alarm'>;
 
   /** Интерфейс устройства в модели Wiren Board. */
-  interface Device {
+  interface Device<
+    TOptions extends DeviceOptions = DeviceOptions,
+    TControls extends ControlOptionsMap = __DeviceControls<TOptions>
+  > {
     /** Возвращает идентификатор устройства. */
     getId(): string;
 
     /** Возвращает полный путь к контролу в формате "deviceId/controlId". */
     getCellId(cellName: string): string;
+
+    /** Возвращает текущее значение известного контрола устройства. */
+    getCellValue<
+      K extends keyof TControls & string
+    >(cellName: K): ControlValueType<TControls[K]['type']>;
+
+    /** Возвращает текущее значение контрола устройства по его имени. */
+    getCellValue(cellName: string): MqttValue;
+
+    /** Записывает новое значение известного контрола устройства. */
+    setCellValue<K extends keyof TControls & string>(cellName: K, value: ControlValueType<TControls[K]['type']>): void;
+
+    /** Записывает новое значение контрола устройства. */
+    setCellValue(cellName: string, value: MqttValue): void;
+
+    /** Возвращает объект контрола по имени или `undefined`, если он не найден. */
+    getControl<K extends keyof TControls & string>(
+      controlKey: K
+    ): Control<TControls[K]['type']> | undefined;
+
+    getControl(cellName: string): Control | undefined;
 
     /** Добавляет новый контрол к виртуальному устройству. */
     addControl(cellName: string, description: ControlOptions): void;
@@ -589,21 +618,26 @@ declare namespace WbRules {
     /** Удаляет контрол у виртуального устройства. */
     removeControl(cellName: string): void;
 
-    /** Возвращает объект контрола по имени или undefined, если он не найден. */
-    getControl(cellName: string): Control | undefined;
-
     /** Проверяет существование контрола с указанным именем. */
     isControlExists(cellName: string): boolean;
 
     /** Возвращает список всех контролов устройства. */
     controlsList(): Control[];
 
+    /**
+     * Публикует сообщение в подтопик устройства (`/devices/<deviceId>/<topic>`).
+     *
+     * @param topic Относительный путь к подтопику устройства.
+     * @param message Публикуемое значение.
+     *
+     **/
+    publish(topic: string, message: MqttValue): void;
+
     /** Возвращает true, если устройство является виртуальным. */
     isVirtual(): boolean;
 
     /**
      * Устанавливает текст ошибки уровня устройства (только для виртуальных устройств).
-     *
      * @param message Текст ошибки (передайте пустую строку для сброса).
      */
     setError(message: string): void;
@@ -611,14 +645,6 @@ declare namespace WbRules {
     /** Возвращает текст ошибки устройства или пустую строку при её отсутствии. */
     getError(): string;
   }
-
-  /** Словарь описаний контролов виртуального устройства. */
-  type ControlOptionsTree = Record<string, ControlOptions>;
-
-  /** Конфигурация устройства при вызове {@link defineVirtualDevice}. */
-  type DeviceOptions =
-    | { title: Title; cells: ControlOptionsTree }
-    | { title: Title; controls: ControlOptionsTree };
 
   /** Параметры чтения JSON-конфигурации через {@link readConfig}. */
   interface ReadConfigOptions {
@@ -630,41 +656,6 @@ declare namespace WbRules {
   interface StorageOptions {
     /** При true хранилище доступно из всех файлов правил, иначе локально для текущего скрипта. */
     global: boolean;
-  }
-
-  /** Сервис отправки произвольных уведомлений по внешним каналам связи. */
-  interface Notify {
-    /**
-     * Отправляет электронное письмо указанному адресату.
-     *
-     * @param to Адрес электронной почты получателя.
-     * @param subject Тема письма.
-     * @param text Текст письма.
-     *
-     **/
-    sendEmail(to: string, subject: string, text: string): void;
-
-    /**
-     * Отправляет SMS на указанный номер через ModemManager или gammu.
-     *
-     * @param to Номер телефона получателя.
-     * @param text Текст сообщения.
-     * @param command Пользовательская команда отправки.
-     *
-     **/
-    sendSMS(to: string, text: string, command?: string): void;
-
-    /**
-     * Отправляет сообщение в указанный чат или канал Telegram.
-     *
-     * @param token Токен бота Telegram.
-     * @param chatId Идентификатор чата или @username канала.
-     * @param text Текст сообщения.
-     *
-     * @since 0.3.2
-     *
-     **/
-    sendTelegramMessage(token: string, chatId: string, text: string): void;
   }
 }
 
@@ -803,10 +794,10 @@ declare function runRule(rule: WbRules.RuleHandle): void;
  * @param options Заголовок и набор контролов устройства.
  *
  **/
-declare function defineVirtualDevice(
+declare function defineVirtualDevice<TOptions extends WbRules.DeviceOptions>(
   deviceId: string,
-  options: WbRules.DeviceOptions
-): WbRules.Device;
+  options: TOptions
+): WbRules.Device<TOptions>;
 
 /**
  * Возвращает объект устройства по его идентификатору или `undefined`, если устройство не найдено.
