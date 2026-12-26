@@ -240,7 +240,7 @@ function formatMessage(
   const color = colors[actualLevel];
   const pill = createPill(actualLevel);
 
-  let text = '';
+  let text: string;
 
   if (Array.isArray(message)) {
 

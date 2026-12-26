@@ -1,7 +1,8 @@
 import { mock } from 'vitest-mock-extended';
-import { useGetDevice } from './get-device';
+import { useGetDevice } from '#get-device';
 import { SimulatorInstance } from '#types';
 import { setValueSilent } from '#dev';
+import MqttValue = WbRules.MqttValue;
 
 export function createInstance(): SimulatorInstance {
 
@@ -9,16 +10,19 @@ export function createInstance(): SimulatorInstance {
 
   function reset() {
 
-    global.defineVirtualDevice = (deviceId, options) => {
+    global.defineVirtualDevice = (deviceId: string, options: Partial<WbRules.DeviceOptions>) => {
 
-      const controls = Object.keys(options.cells);
+      const controlsMap
+        = options.cells ?? options.controls ?? {};
 
-      for (const controlName of controls) {
+      const controlKeys = Object.keys(controlsMap);
 
-        const value = options.cells[controlName].value;
+      for (const controlKey of controlKeys) {
+
+        const value = controlsMap[controlKey].value;
 
         if (value !== undefined)
-          setValueSilent(`${deviceId}/${controlName}`, value);
+          setValueSilent(`${deviceId}/${controlKey}`, value);
 
       }
 
@@ -28,9 +32,19 @@ export function createInstance(): SimulatorInstance {
           return deviceId;
 
         },
-        getCellId(cellName) {
+        getCellId(controlName) {
 
-          return `${deviceId}/${cellName}`;
+          return `${deviceId}/${controlName}`;
+
+        },
+        getCellValue(controlName: string) {
+
+          return dev[`${deviceId}/${controlName}`];
+
+        },
+        setCellValue(controlName: string, value: MqttValue) {
+
+          dev[`${deviceId}/${controlName}`] = value;
 
         },
         isVirtual() {
@@ -38,17 +52,17 @@ export function createInstance(): SimulatorInstance {
           return true;
 
         },
-        isControlExists(cellName) {
+        isControlExists(controlName) {
 
-          return controls.includes(cellName);
+          return controlKeys.includes(controlName);
 
         },
-        getControl(cellName) {
+        getControl(controlName: string) {
 
-          if (!controls.includes(cellName))
+          if (!controlKeys.includes(controlName))
             return undefined;
 
-          return global.getControl(`${deviceId}/${cellName}`);
+          return global.getControl(`${deviceId}/${controlName}`);
 
         },
       });

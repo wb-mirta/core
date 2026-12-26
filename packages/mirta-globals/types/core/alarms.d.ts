@@ -1,3 +1,5 @@
+/// <reference path="./notify.d.ts" />
+
 declare namespace WbRules {
 
   /**
@@ -87,15 +89,89 @@ declare namespace WbRules {
     }
 
     /**
-     * Позволяет настроить один из вариантов
-     * оповещения - через SMS, E-Mail или Telegram.
+     * Позволяет задать способ оповещения через ВКонтакте.
+     * @since 0.5.5
+     **/
+    interface VkRecipient {
+      /** Конфигурация отправки во ВКонтакте. */
+      type: 'vk';
+      /** Токен доступа сообщества или пользователя ВКонтакте. */
+      token: string;
+      /** Идентификатор назначения (`peer_id`: пользователь, чат или сообщество). */
+      peerId: string;
+      /** Версия VK API (необязательное поле). */
+      apiVersion?: string;
+    }
+
+    /**
+     * Позволяет задать способ оповещения через мессенджер Max.
+     * @since 0.5.5
+     **/
+    interface MaxRecipient {
+      /** Конфигурация отправки в Max. */
+      type: 'max';
+      /** Токен бота Max. */
+      token: string;
+      /** Идентификатор целевого чата или пользователя. */
+      chatId: string;
+    }
+
+    /**
+     * Позволяет задать способ оповещения через Matrix.
+     * @since 0.5.5
+     **/
+    interface MatrixRecipient {
+      /** Конфигурация отправки в Matrix. */
+      type: 'matrix';
+      /** URL домашнего сервера Matrix (например, `"https://matrix.org"`). */
+      homeserver: string;
+      /** Токен доступа учётной записи или бота Matrix. */
+      accessToken: string;
+      /** Идентификатор целевой комнаты Matrix (в формате `"!roomId:domain"`). */
+      roomId: string;
+      /** Тип сообщения Matrix (`msgtype`, например `"m.text"` или `"m.notice"`). */
+      msgType?: string;
+    }
+
+    /**
+     * Позволяет задать способ оповещения через WeChat (WeCom / Enterprise WeChat).
+     * @since 0.5.5
+     **/
+    interface WechatRecipient {
+      /** Конфигурация отправки в WeChat. */
+      type: 'wechat';
+      /** Ключ вебхука бота WeChat. */
+      key: string;
+    }
+
+    /**
+     * Позволяет задать способ оповещения через произвольный HTTP-вебхук.
+     * @since 0.5.5
+     **/
+    interface WebhookRecipient extends Omit<WebhookOptions, 'body'> {
+      /** Конфигурация отправки через HTTP-запрос. */
+      type: 'webhook';
+      /** Body template; `{}` is replaced with the alarm message. */
+      bodyTemplate?: string;
+    }
+
+    /**
+     * Позволяет настроить один из вариантов оповещения - через
+     * SMS, E-Mail, Telegram, ВКонтакте, Max, Matrix, WeChat или HTTP-вебхук.
      *
      * Конкретный состав полей меняется в зависимости от значения поля `type`.
      *
      * @since 0.3.3
-     *
      **/
-    type Recipient = SmsRecipient | EmailRecipient | TelegramRecipient;
+    type Recipient =
+      | SmsRecipient
+      | EmailRecipient
+      | TelegramRecipient
+      | VkRecipient
+      | MaxRecipient
+      | MatrixRecipient
+      | WechatRecipient
+      | WebhookRecipient;
 
     /**
      * Базовый компонент аларма - содержит общие свойства.
@@ -206,14 +282,6 @@ declare namespace WbRules {
     interface RangeAlarm {
 
       /**
-       * Сервисное поле.
-       *
-       * Предотвращает смешивание с {@link ValueAlarm} внутри обобщённого типа {@link Alarm}.
-       *
-       **/
-      expectedValue: never;
-
-      /**
        * Минимально допустимое значение.
        *
        * Если отслеживаемое значение контрола опускается ниже minValue, происходит срабатывание аларма.
@@ -236,7 +304,10 @@ declare namespace WbRules {
      * @since 0.3.3
      *
      **/
-    type Alarm = AlarmBase & (ValueAlarm | AtLeastOne<RangeAlarm>);
+    type Alarm = AlarmBase & (
+      | (ValueAlarm & { minValue?: never; maxValue?: never })
+      | (AtLeastOne<RangeAlarm> & { expectedValue?: never })
+    );
 
     /**
      * Конфигурация блока алармов.

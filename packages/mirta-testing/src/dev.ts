@@ -20,7 +20,7 @@ class DevSetValueError extends Error {
 }
 
 // Используем простой объект в качестве базового хранилища.
-let state: Record<string, WbRules.MqttValue>;
+let state: WbRules.Dev;
 
 export function setValueSilent(controlPath: string, value: WbRules.MqttValue) {
 
@@ -36,7 +36,7 @@ export function setValueSilent(controlPath: string, value: WbRules.MqttValue) {
  */
 export function createDev({ trackMqtt, defineRule }: DevOptions): SimulatorInstance {
 
-  const handler: ProxyHandler<Record<string, WbRules.MqttValue>> = {
+  const handler: ProxyHandler<WbRules.Dev> = {
 
     get(_target, prop: string) {
 

@@ -21,6 +21,41 @@
 declare type Expand<T> = { [K in keyof T]: T[K] } & {};
 
 /**
+ * Делает указанные поля объекта необязательными, оставляя остальные без изменений.
+ *
+ * Полезно при создании производных типов (например, для форм создания или черновиков),
+ * где часть обязательных полей базовой модели может отсутствовать.
+ *
+ * @template TSource - Исходный тип объекта
+ * @template K - Ключи полей, которые необходимо сделать необязательными
+ *
+ * @example
+ * ```ts
+ * interface User {
+ *   id: number
+ *   name: string
+ *   email: string
+ * }
+ *
+ * type UserDraft = Optional<User, 'id' | 'email'>
+ * // {
+ * //   name: string;
+ * //   id?: number;
+ * //   email?: string;
+ * // }
+ *
+ * const draft: UserDraft = {
+ *   name: 'Алексей'
+ * }
+ * ```
+ *
+ * @since 0.5.5
+ *
+ **/
+type Optional<TSource, K extends keyof TSource>
+  = Omit<TSource, K> & Partial<Pick<TSource, K>>;
+
+/**
  * Разрешает частичное заполнение полей объекта, но требует наличия хотя бы одного поля.
  *
  * @example
