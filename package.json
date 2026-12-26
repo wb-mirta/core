@@ -58,7 +58,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint-plugin-workspaces": "^0.12.1",
     "find-up": "^8.0.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "magic-string": "^0.30.21",
     "lint-staged": "^17.7.0",
     "rollup": "^4.71.1",
@@ -74,5 +74,5 @@
   "engines": {
     "node": ">=24.12.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.31.0"
 }
