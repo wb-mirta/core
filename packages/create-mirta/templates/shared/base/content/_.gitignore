@@ -19,10 +19,15 @@ coverage
 .env.*.local
 
 # Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+.vscode
+!/.vscode/
+/.vscode/*
+!/.vscode/extensions.json
 .gigaide
 .idea
+!/.idea/
+/.idea/*
+!/.idea/runConfigurations/
 *.suo
 *.ntvs*
 *.njsproj
