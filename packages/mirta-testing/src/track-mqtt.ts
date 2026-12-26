@@ -83,6 +83,8 @@ function createInstance(): TrackMqttSimulator {
         publish({
           topic: `/devices/${deviceId}/controls/${controlId}`,
           value,
+          qos: 0,
+          retained: false,
         });
 
         return this;
