@@ -4,7 +4,11 @@ import { setValueSilent } from './dev';
 
 interface RunOptions {
 
+  /** Запускает правила даже если значение не изменилось. */
   force?: boolean;
+
+  /** @internal Пропускает запись значения через `setValueSilent` (используется при вызове из `dev`). */
+  skipValueUpdate?: boolean;
 
 }
 
@@ -48,20 +52,24 @@ function createInstance(): DefineRuleSimulator {
   /** Отправляет одно или несколько сообщений */
   function run(payload: RunPayload | RunPayload[], options: RunOptions = {}): void {
 
-    const { force = false } = options;
+    const { force = false, skipValueUpdate = false } = options;
 
     payload = Array.isArray(payload) ? payload : [payload];
 
     payload.forEach((item) => {
 
-      if (!force) {
+      if (dev[item.topic] === item.value && !force) {
 
-        if (dev[item.topic] === item.value)
-          return;
-
-        setValueSilent(item.topic, item.value);
+        // Значение не изменилось, симуляторы не запускаем.
+        return;
 
       }
+
+      // Обновляем внутреннее состояние при прямых вызовах run (включая force: true),
+      // но пропускаем запись, если вызов пришёл из dev, где state уже зафиксирован.
+      //
+      if (!skipValueUpdate)
+        setValueSilent(item.topic, item.value);
 
       mqttEvent.raise({
         topic: item.topic,

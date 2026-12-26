@@ -71,6 +71,7 @@ export function createDev({ trackMqtt, defineRule }: DevOptions): SimulatorInsta
           value,
         }, {
           force: true,
+          skipValueUpdate: true,
         });
 
       return true;

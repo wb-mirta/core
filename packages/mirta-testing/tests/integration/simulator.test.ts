@@ -204,6 +204,32 @@ describe('CoreSimulator', () => {
 
     });
 
+    it('should update dev before notifying a rule on a forced run', () => {
+
+      const topic = 'device/control';
+      const observed: [unknown, unknown][] = [];
+
+      simulator.defineRule.run({ topic, value: 0 });
+
+      defineRule({
+        whenChanged: topic,
+        then: value => observed.push([value, dev[topic]]),
+      });
+
+      simulator.defineRule.run({ topic, value: 1 }, { force: true });
+      const stateAfterForcedRun = dev[topic];
+
+      simulator.defineRule.run({ topic, value: 0 });
+      simulator.defineRule.run({ topic, value: 0 });
+
+      expect(stateAfterForcedRun).toBe(1);
+      expect(observed).toEqual([
+        [1, 1],
+        [0, 0],
+      ]);
+
+    });
+
   });
 
   // ---------------------------------------------------------------------------
