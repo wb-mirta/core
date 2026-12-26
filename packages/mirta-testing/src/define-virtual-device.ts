@@ -50,6 +50,14 @@ export function createInstance(): SimulatorInstance {
           dev[`${deviceId}/${controlName}`] = value;
 
         },
+        publish(topic: string, message: MqttValue) {
+
+          trackMqtt.publish({
+            topic: `/devices/${deviceId}/${topic}`,
+            value: message,
+          });
+
+        },
         isVirtual() {
 
           return true;
@@ -66,16 +74,6 @@ export function createInstance(): SimulatorInstance {
             return undefined;
 
           return global.getControl(`${deviceId}/${controlName}`);
-
-        },
-        publish(topic: string, message: MqttValue) {
-
-          const normalizedTopic = topic.replace(/^\/+/, '');
-
-          trackMqtt.publish({
-            topic: `/devices/${deviceId}/${normalizedTopic}`,
-            value: message,
-          });
 
         },
       });

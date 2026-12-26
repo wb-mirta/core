@@ -40,10 +40,8 @@ export function defineZigbeeDevice(deviceId: string): ZigbeeDevice {
     },
     publish(topic: string, message: MqttValue) {
 
-      const normalizedTopic = topic.replace(/^\/+/, '');
-
       trackMqtt.publish({
-        topic: `/devices/${deviceId}/${normalizedTopic}`,
+        topic: `/devices/${deviceId}/${topic}`,
         value: message,
       });
 

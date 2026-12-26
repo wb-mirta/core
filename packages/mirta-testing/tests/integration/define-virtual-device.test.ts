@@ -259,7 +259,7 @@ describe('defineVirtualDevice', () => {
     });
 
     device.publish('meta/driver', 'mirta');
-    device.publish('/controls/temperature/meta/readonly', true);
+    device.publish('controls/temperature/meta/readonly', true);
 
     expect(messages).toEqual([
       { topic: '/devices/sensor/meta/driver', value: 'mirta' },
