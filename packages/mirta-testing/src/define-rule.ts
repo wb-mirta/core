@@ -54,17 +54,15 @@ function createInstance(): DefineRuleSimulator {
 
     payload.forEach((item) => {
 
-      if (dev[item.topic] === item.value && !force) {
+      if (!force) {
 
-        // Значение не изменилось, симуляторы не запускаем.
-        return;
+        if (dev[item.topic] === item.value)
+          return;
+
+        setValueSilent(item.topic, item.value);
 
       }
 
-      // Устанавливаем значение во внутреннее состояние.
-      setValueSilent(item.topic, item.value);
-
-      // Инициируем событие. Ивент не проверяет изменения, он просто вызывает коллбек.
       mqttEvent.raise({
         topic: item.topic,
         value: item.value,

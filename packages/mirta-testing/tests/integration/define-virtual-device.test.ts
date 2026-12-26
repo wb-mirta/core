@@ -204,4 +204,38 @@ describe('defineVirtualDevice', () => {
 
   });
 
+  it('should preserve a value written by a synchronous MQTT handler', () => {
+
+    const device = defineVirtualDevice('testDevice', {
+      title: 'Test Device',
+      cells: {
+        level: { type: 'range', value: 0 },
+      },
+    });
+
+    const callback = vi.fn((message: WbRules.MqttMessage) => {
+
+      if (message.value === 1)
+        device.setCellValue('level', 2);
+
+    });
+
+    trackMqtt('/devices/testDevice/controls/level', callback);
+
+    device.setCellValue('level', 1);
+
+    expect(callback).toHaveBeenCalledTimes(2);
+    expect(callback).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ value: 1 })
+    );
+    expect(callback).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ value: 2 })
+    );
+    expect(device.getCellValue('level')).toBe(2);
+    expect(dev['testDevice/level']).toBe(2);
+
+  });
+
 });
