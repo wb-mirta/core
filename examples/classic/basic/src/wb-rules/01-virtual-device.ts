@@ -4,7 +4,7 @@ const deviceName = 'smart_counter';
 
 const device = defineVirtualDevice(deviceName, {
   title: { en: 'Smart Counter', ru: 'Умный счётчик' },
-  cells: {
+  controls: {
     step: {
       title: { en: 'Step', ru: 'Шаг увеличения' },
       type: 'range',

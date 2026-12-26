@@ -516,14 +516,16 @@ declare namespace WbRules {
   }
 
   /** Конфигурация устройства при вызове {@link defineVirtualDevice}. */
-  type DeviceOptions = ControlDeviceOptions | CellDeviceOptions;
+  type DeviceOptions = ControlDeviceOptions & { cells?: never } | CellDeviceOptions & { controls?: never };
 
   /**
-   * Извлекает словарь контролов из конфигурации виртуального устройства (`cells` или `controls`).
+   * Извлекает словарь контролов из конфигурации виртуального устройства (`controls` или `cells`).
    * @since 0.5.5
    **/
   type __DeviceControls<S extends DeviceOptions>
-    = S extends { controls: infer TControls } | { cells: infer TControls }
+    = S extends
+    | { controls: infer TControls extends ControlOptionsMap }
+    | { cells: infer TControls extends ControlOptionsMap }
       ? TControls
       : ControlOptionsMap;
 
@@ -828,7 +830,7 @@ declare function runRule(rule: WbRules.RuleHandle): void;
  **/
 declare function defineVirtualDevice<TOptions extends WbRules.ControlDeviceOptions>(
   deviceId: string,
-  options: TOptions
+  options: TOptions & { cells?: never }
 ): WbRules.Device<TOptions>;
 
 /**
@@ -839,6 +841,16 @@ declare function defineVirtualDevice<TOptions extends WbRules.ControlDeviceOptio
  * @deprecated Вместо `cells` используйте `controls`.
  **/
 declare function defineVirtualDevice<TOptions extends WbRules.CellDeviceOptions>(
+  deviceId: string,
+  options: TOptions & { controls?: never }
+): WbRules.Device<TOptions>;
+
+/**
+ * Создаёт виртуальное устройство в модели Wiren Board.
+ * @param deviceId Уникальный идентификатор устройства.
+ * @param options Заголовок и набор контролов устройства.
+ **/
+declare function defineVirtualDevice<TOptions extends WbRules.DeviceOptions>(
   deviceId: string,
   options: TOptions
 ): WbRules.Device<TOptions>;
