@@ -17,7 +17,7 @@ import type { TrigramChunk } from './types';
  **/
 export function trigramSimilarity(from: string | Record<TrigramChunk, boolean>, to: string): number {
 
-  let fromTrigrams: Record<TrigramChunk, boolean> = { };
+  let fromTrigrams: Record<TrigramChunk, boolean>;
 
   if (typeof from === 'string') {
 

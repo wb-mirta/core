@@ -1,6 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
-import globalsMirta from '@mirta/globals/eslint';
+import globalsMirta from '@mirta/globals/wb20/eslint';
 import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';

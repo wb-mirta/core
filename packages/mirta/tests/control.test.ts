@@ -126,7 +126,7 @@ describe('Control tests', () => {
     expect(_topic).toBe('/devices/my_device/controls/my_control');
     expect(control.value).toBeTruthy();
 
-    _callback({ topic: _topic, value: '0' });
+    _callback({ topic: _topic, value: '0', qos: 0, retained: false });
 
     expect(control.value).toBeFalsy();
 

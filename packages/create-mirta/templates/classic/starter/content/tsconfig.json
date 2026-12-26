@@ -3,7 +3,7 @@
   "compilerOptions": {
     "rootDir": ".",
     "types": [
-      "@mirta/globals",
+      "@mirta/globals/wb20",
       "node"
     ]
   },

@@ -1,17 +1,21 @@
 import { useEvent, type EventRaiser } from 'mirta';
-import { type MqttMessageEventHandler, type SimulatorInstance } from './types';
+import type { MqttMessageEventHandler, SimulatorInstance, RunPayload } from './types';
 import { setValueSilent } from './dev';
 
 interface RunOptions {
 
+  /** Запускает правила даже если значение не изменилось. */
   force?: boolean;
+
+  /** @internal Пропускает запись значения через `setValueSilent` (используется при вызове из `dev`). */
+  skipValueUpdate?: boolean;
 
 }
 
 export interface DefineRuleSimulator extends SimulatorInstance {
 
   /** Отправляет одно или несколько сообщений. */
-  run(payload: WbRules.MqttMessage | WbRules.MqttMessage[], options?: RunOptions): void;
+  run(payload: RunPayload | RunPayload[], options?: RunOptions): void;
 
 }
 
@@ -46,9 +50,9 @@ function createInstance(): DefineRuleSimulator {
   }
 
   /** Отправляет одно или несколько сообщений */
-  function run(payload: WbRules.MqttMessage | WbRules.MqttMessage[], options: RunOptions = {}): void {
+  function run(payload: RunPayload | RunPayload[], options: RunOptions = {}): void {
 
-    const { force = false } = options;
+    const { force = false, skipValueUpdate = false } = options;
 
     payload = Array.isArray(payload) ? payload : [payload];
 
@@ -61,11 +65,18 @@ function createInstance(): DefineRuleSimulator {
 
       }
 
-      // Устанавливаем значение во внутреннее состояние.
-      setValueSilent(item.topic, item.value);
+      // Обновляем внутреннее состояние при прямых вызовах run (включая force: true),
+      // но пропускаем запись, если вызов пришёл из dev, где state уже зафиксирован.
+      //
+      if (!skipValueUpdate)
+        setValueSilent(item.topic, item.value);
 
-      // Инициируем событие. Ивент не проверяет изменения, он просто вызывает коллбек.
-      mqttEvent.raise(item);
+      mqttEvent.raise({
+        topic: item.topic,
+        value: item.value,
+        qos: item.qos ?? 0,
+        retained: item.retained ?? false,
+      });
 
     });
 

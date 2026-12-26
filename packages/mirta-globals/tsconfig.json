@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "include": [
-    "eslint/*"
+    "eslint/**/*.js",
+    "eslint/**/*.d.ts"
   ]
 }

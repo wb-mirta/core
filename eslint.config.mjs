@@ -73,7 +73,9 @@ export default defineConfig([
   // TypeScript Type Definition Overrides
   {
     files: ['packages/*/types/**/*.d.ts'],
+    ...tseslint.configs.disableTypeChecked,
     rules: {
+      ...tseslint.configs.disableTypeChecked.rules,
       'no-var': 'off',
       '@typescript-eslint/no-extraneous-class': 'off',
       '@typescript-eslint/triple-slash-reference': ['error', {

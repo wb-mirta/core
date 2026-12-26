@@ -2,6 +2,7 @@ import { mock } from 'vitest-mock-extended';
 import { useGetDevice } from './get-device';
 import { useGetControl } from './get-control';
 import { useTrackMqtt } from './track-mqtt';
+import MqttValue = WbRules.MqttValue;
 
 export interface ZigbeeDevice {
   withLastSeen(value: string): ZigbeeDevice;
@@ -27,14 +28,37 @@ export function defineZigbeeDevice(deviceId: string): ZigbeeDevice {
       return `${deviceId}/${cellName}`;
 
     },
+    getCellValue(controlName: string) {
+
+      return dev[`${deviceId}/${controlName}`];
+
+    },
+    setCellValue(controlName: string, value: MqttValue) {
+
+      dev[`${deviceId}/${controlName}`] = value;
+
+    },
+    publish(topic: string, message: MqttValue) {
+
+      trackMqtt.publish({
+        topic: `/devices/${deviceId}/${topic}`,
+        value: message,
+      });
+
+    },
     isVirtual() {
 
       return true;
 
     },
-    isControlExists() {
+    isControlExists(controlName) {
 
-      return false;
+      return `${deviceId}/${controlName}` in dev;
+
+    },
+    getControl(controlName: string) {
+
+      return global.getControl(`${deviceId}/${controlName}`);
 
     },
   }));

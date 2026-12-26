@@ -45,10 +45,10 @@ describe('CoreSimulator', () => {
 
       dev['myDevice/myControl'] = 42;
 
-      expect(callback).toHaveBeenCalledWith({
+      expect(callback).toHaveBeenCalledWith(expect.objectContaining({
         topic: '/devices/myDevice/controls/myControl',
         value: 42,
-      });
+      }));
 
     });
 
@@ -204,6 +204,32 @@ describe('CoreSimulator', () => {
 
     });
 
+    it('should update dev before notifying a rule on a forced run', () => {
+
+      const topic = 'device/control';
+      const observed: [unknown, unknown][] = [];
+
+      simulator.defineRule.run({ topic, value: 0 });
+
+      defineRule({
+        whenChanged: topic,
+        then: value => observed.push([value, dev[topic]]),
+      });
+
+      simulator.defineRule.run({ topic, value: 1 }, { force: true });
+      const stateAfterForcedRun = dev[topic];
+
+      simulator.defineRule.run({ topic, value: 0 });
+      simulator.defineRule.run({ topic, value: 0 });
+
+      expect(stateAfterForcedRun).toBe(1);
+      expect(observed).toEqual([
+        [1, 1],
+        [0, 0],
+      ]);
+
+    });
+
   });
 
   // ---------------------------------------------------------------------------
@@ -217,10 +243,10 @@ describe('CoreSimulator', () => {
 
       simulator.trackMqtt.publish({ topic: '/devices/device/controls/control', value: 42 });
 
-      expect(callback).toHaveBeenCalledWith({
+      expect(callback).toHaveBeenCalledWith(expect.objectContaining({
         topic: '/devices/device/controls/control',
         value: 42,
-      });
+      }));
 
     });
 
@@ -246,8 +272,14 @@ describe('CoreSimulator', () => {
       ]);
 
       expect(callback).toHaveBeenCalledTimes(2);
-      expect(callback).toHaveBeenNthCalledWith(1, { topic: '/devices/device/controls/control', value: 1 });
-      expect(callback).toHaveBeenNthCalledWith(2, { topic: '/devices/device/controls/control', value: 2 });
+      expect(callback).toHaveBeenNthCalledWith(1, expect.objectContaining({
+        topic: '/devices/device/controls/control',
+        value: 1,
+      }));
+      expect(callback).toHaveBeenNthCalledWith(2, expect.objectContaining({
+        topic: '/devices/device/controls/control',
+        value: 2,
+      }));
 
     });
 
@@ -279,10 +311,10 @@ describe('CoreSimulator', () => {
         .withDevice('myDevice')
         .publish('myControl', 99);
 
-      expect(callback).toHaveBeenCalledWith({
+      expect(callback).toHaveBeenCalledWith(expect.objectContaining({
         topic: '/devices/myDevice/controls/myControl',
         value: 99,
-      });
+      }));
 
     });
 
@@ -295,8 +327,14 @@ describe('CoreSimulator', () => {
 
       simulator.trackMqtt.withDevice('dev').publish('c1', 1).publish('c2', 2);
 
-      expect(cb1).toHaveBeenCalledWith({ topic: '/devices/dev/controls/c1', value: 1 });
-      expect(cb2).toHaveBeenCalledWith({ topic: '/devices/dev/controls/c2', value: 2 });
+      expect(cb1).toHaveBeenCalledWith(expect.objectContaining({
+        topic: '/devices/dev/controls/c1',
+        value: 1,
+      }));
+      expect(cb2).toHaveBeenCalledWith(expect.objectContaining({
+        topic: '/devices/dev/controls/c2',
+        value: 2,
+      }));
 
     });
 
@@ -341,10 +379,10 @@ describe('CoreSimulator', () => {
 
       getControl('device/control')?.setValue('newValue');
 
-      expect(callback).toHaveBeenCalledWith({
+      expect(callback).toHaveBeenCalledWith(expect.objectContaining({
         topic: '/devices/device/controls/control',
         value: 'newValue',
-      });
+      }));
 
     });
 
@@ -394,10 +432,10 @@ describe('CoreSimulator', () => {
 
       dev['device/control'] = 'trigger';
 
-      expect(mqttCallback).toHaveBeenCalledWith({
+      expect(mqttCallback).toHaveBeenCalledWith(expect.objectContaining({
         topic: '/devices/device/controls/control',
         value: 'trigger',
-      });
+      }));
       expect(ruleCallback).toHaveBeenCalledWith('trigger');
 
     });
@@ -439,10 +477,10 @@ describe('CoreSimulator', () => {
 
       getControl('device/control')?.setValue('via-set-value');
 
-      expect(mqttCallback).toHaveBeenCalledWith({
+      expect(mqttCallback).toHaveBeenCalledWith(expect.objectContaining({
         topic: '/devices/device/controls/control',
         value: 'via-set-value',
-      });
+      }));
       expect(ruleCallback).toHaveBeenCalledWith('via-set-value');
 
     });

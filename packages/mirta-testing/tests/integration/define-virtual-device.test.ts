@@ -204,4 +204,72 @@ describe('defineVirtualDevice', () => {
 
   });
 
+  it('should preserve a value written by a synchronous MQTT handler', () => {
+
+    const device = defineVirtualDevice('testDevice', {
+      title: 'Test Device',
+      cells: {
+        level: { type: 'range', value: 0 },
+      },
+    });
+
+    const callback = vi.fn((message: WbRules.MqttMessage) => {
+
+      if (message.value === 1)
+        device.setCellValue('level', 2);
+
+    });
+
+    trackMqtt('/devices/testDevice/controls/level', callback);
+
+    device.setCellValue('level', 1);
+
+    expect(callback).toHaveBeenCalledTimes(2);
+    expect(callback).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ value: 1 })
+    );
+    expect(callback).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ value: 2 })
+    );
+    expect(device.getCellValue('level')).toBe(2);
+    expect(dev['testDevice/level']).toBe(2);
+
+  });
+
+  it('publishes messages to device subtopics via trackMqtt', () => {
+
+    const messages: { topic: string; value: WbRules.MqttValue }[] = [];
+
+    const onMessage = ({ topic, value }: WbRules.MqttMessage) => {
+
+      messages.push({ topic, value });
+
+    };
+
+    trackMqtt('/devices/sensor/meta/driver', onMessage);
+    trackMqtt('/devices/sensor/controls/temperature/meta/readonly', onMessage);
+
+    const device = defineVirtualDevice('sensor', {
+      title: 'Sensor',
+      controls: {
+        temperature: { type: 'temperature', value: 21 },
+      },
+    });
+
+    device.publish('meta/driver', 'mirta');
+    device.publish('controls/temperature/meta/readonly', true);
+
+    expect(messages).toEqual([
+      { topic: '/devices/sensor/meta/driver', value: 'mirta' },
+      { topic: '/devices/sensor/controls/temperature/meta/readonly', value: true },
+    ]);
+
+    // Публикация в подтопик не должна создавать или менять значения контролов в dev
+    expect('sensor/meta/driver' in dev).toBe(false);
+    expect(dev['sensor/temperature']).toBe(21);
+
+  });
+
 });

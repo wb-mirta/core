@@ -18,7 +18,7 @@ const lights = [
   'wb-mdm3_50/K1',
   'wb-mdm3_50/K2',
   'wb-mdm3_50/K3',
-];
+] as const;
 
 let isPowerOff = true;
 

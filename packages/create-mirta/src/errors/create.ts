@@ -30,8 +30,6 @@ export class CreationError extends Error {
    *
    * @param message - Полное сообщение об ошибке.
    * @param code - Код ошибки для идентификации.
-   * @param scope - Пространство имён или модуль, в котором возникла ошибка.
-   *                По умолчанию — {@link THIS_PACKAGE_NAME}.
    *
    **/
   private constructor(message: string, code: string) {
@@ -89,8 +87,8 @@ export class CreationError extends Error {
     ...args: Parameters<typeof CreationError['codeMappings'][T]>
   ): CreationError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
