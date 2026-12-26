@@ -490,17 +490,40 @@ declare namespace WbRules {
    **/
   type ControlOptionsTree = ControlOptionsMap;
 
+  /**
+   * Конфигурация устройства с актуальным полем `controls`.
+   * @param title Отображаемое имя устройства.
+   * @param controls Словарь описаний контролов устройства.
+   *
+   * @since 0.5.5
+   **/
+  interface ControlDeviceOptions {
+    title: Title;
+    controls: ControlOptionsMap;
+  }
+
+  /**
+   * Конфигурация устройства с устаревшим полем `cells`.
+   * @param title Отображаемое имя устройства.
+   * @param cells Словарь описаний контролов устройства.
+   *
+   * @since 0.5.5
+   * @deprecated Используйте {@link ControlDeviceOptions} с полем `controls`.
+   **/
+  interface CellDeviceOptions {
+    title: Title;
+    cells: ControlOptionsMap;
+  }
+
   /** Конфигурация устройства при вызове {@link defineVirtualDevice}. */
-  type DeviceOptions =
-    | { title: Title; cells: ControlOptionsMap }
-    | { title: Title; controls: ControlOptionsMap };
+  type DeviceOptions = ControlDeviceOptions | CellDeviceOptions;
 
   /**
    * Извлекает словарь контролов из конфигурации виртуального устройства (`cells` или `controls`).
    * @since 0.5.5
    **/
   type __DeviceControls<S extends DeviceOptions>
-    = S extends { cells: infer TControls } | { controls: infer TControls }
+    = S extends { controls: infer TControls } | { cells: infer TControls }
       ? TControls
       : ControlOptionsMap;
 
@@ -595,7 +618,7 @@ declare namespace WbRules {
     getId(): string;
 
     /** Возвращает полный путь к контролу в формате "deviceId/controlId". */
-    getCellId(cellName: string): string;
+    getCellId(controlName: string): string;
 
     /** Возвращает текущее значение известного контрола устройства. */
     getCellValue<
@@ -603,7 +626,7 @@ declare namespace WbRules {
     >(cellName: K): ControlValueType<TControls[K]['type']>;
 
     /** Возвращает текущее значение контрола устройства по его имени. */
-    getCellValue(cellName: string): MqttValue;
+    getCellValue(controlName: string): MqttValue;
 
     /** Записывает новое значение контрола устройства. */
     setCellValue<K extends string>(
@@ -618,16 +641,16 @@ declare namespace WbRules {
       controlKey: K
     ): Control<TControls[K]['type']> | undefined;
 
-    getControl(cellName: string): Control | undefined;
+    getControl(controlName: string): Control | undefined;
 
     /** Добавляет новый контрол к виртуальному устройству. */
-    addControl(cellName: string, description: ControlOptions): void;
+    addControl(controlName: string, description: ControlOptions): void;
 
     /** Удаляет контрол у виртуального устройства. */
-    removeControl(cellName: string): void;
+    removeControl(controlName: string): void;
 
     /** Проверяет существование контрола с указанным именем. */
-    isControlExists(cellName: string): boolean;
+    isControlExists(controlName: string): boolean;
 
     /** Возвращает список всех контролов устройства. */
     controlsList(): Control[];
@@ -801,8 +824,21 @@ declare function runRule(rule: WbRules.RuleHandle): void;
  * @param deviceId Уникальный идентификатор устройства.
  * @param options Заголовок и набор контролов устройства.
  *
+ * @since 0.5.5
  **/
-declare function defineVirtualDevice<TOptions extends WbRules.DeviceOptions>(
+declare function defineVirtualDevice<TOptions extends WbRules.ControlDeviceOptions>(
+  deviceId: string,
+  options: TOptions
+): WbRules.Device<TOptions>;
+
+/**
+ * Создаёт виртуальное устройство в модели Wiren Board.
+ * @param deviceId Уникальный идентификатор устройства.
+ * @param options Заголовок и набор контролов устройства.
+ *
+ * @deprecated Вместо `cells` используйте `controls`.
+ **/
+declare function defineVirtualDevice<TOptions extends WbRules.CellDeviceOptions>(
   deviceId: string,
   options: TOptions
 ): WbRules.Device<TOptions>;

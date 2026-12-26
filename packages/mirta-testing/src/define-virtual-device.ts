@@ -9,11 +9,11 @@ export function createInstance(): SimulatorInstance {
 
   function reset() {
 
-    global.defineVirtualDevice = (deviceId, options) => {
+    global.defineVirtualDevice = (deviceId: string, options: WbRules.DeviceOptions) => {
 
-      const rawControls = 'cells' in options
-        ? options.cells
-        : options.controls;
+      const rawControls = 'controls' in options
+        ? options.controls
+        : options.cells;
 
       const controls = Object.keys(rawControls);
 
@@ -32,9 +32,9 @@ export function createInstance(): SimulatorInstance {
           return deviceId;
 
         },
-        getCellId(cellName) {
+        getCellId(controlName) {
 
-          return `${deviceId}/${cellName}`;
+          return `${deviceId}/${controlName}`;
 
         },
         isVirtual() {
@@ -42,17 +42,17 @@ export function createInstance(): SimulatorInstance {
           return true;
 
         },
-        isControlExists(cellName) {
+        isControlExists(controlName) {
 
-          return controls.includes(cellName);
+          return controls.includes(controlName);
 
         },
-        getControl(cellName) {
+        getControl(controlName: string) {
 
-          if (!controls.includes(cellName))
+          if (!controls.includes(controlName))
             return undefined;
 
-          return global.getControl(`${deviceId}/${cellName}`);
+          return global.getControl(`${deviceId}/${controlName}`);
 
         },
       });
