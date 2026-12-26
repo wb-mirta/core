@@ -508,7 +508,6 @@ declare namespace WbRules {
    * @param cells Словарь описаний контролов устройства.
    *
    * @since 0.5.5
-   * @deprecated Используйте {@link ControlDeviceOptions} с полем `controls`.
    **/
   interface CellDeviceOptions {
     title: Title;
@@ -516,7 +515,9 @@ declare namespace WbRules {
   }
 
   /** Конфигурация устройства при вызове {@link defineVirtualDevice}. */
-  type DeviceOptions = ControlDeviceOptions & { cells?: never } | CellDeviceOptions & { controls?: never };
+  type DeviceOptions =
+    | ControlDeviceOptions & { cells?: never }
+    | CellDeviceOptions & { controls?: never };
 
   /**
    * Извлекает словарь контролов из конфигурации виртуального устройства (`controls` или `cells`).
@@ -837,8 +838,6 @@ declare function defineVirtualDevice<TOptions extends WbRules.ControlDeviceOptio
  * Создаёт виртуальное устройство в модели Wiren Board.
  * @param deviceId Уникальный идентификатор устройства.
  * @param options Заголовок и набор контролов устройства.
- *
- * @deprecated Вместо `cells` используйте `controls`.
  **/
 declare function defineVirtualDevice<TOptions extends WbRules.CellDeviceOptions>(
   deviceId: string,

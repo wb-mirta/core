@@ -2,6 +2,7 @@ import { mock } from 'vitest-mock-extended';
 import { useGetDevice } from '#get-device';
 import { SimulatorInstance } from '#types';
 import { setValueSilent } from '#dev';
+import MqttValue = WbRules.MqttValue;
 
 export function createInstance(): SimulatorInstance {
 
@@ -9,20 +10,19 @@ export function createInstance(): SimulatorInstance {
 
   function reset() {
 
-    global.defineVirtualDevice = (deviceId: string, options: WbRules.DeviceOptions) => {
+    global.defineVirtualDevice = (deviceId: string, options: Partial<WbRules.DeviceOptions>) => {
 
-      const rawControls = 'controls' in options
-        ? options.controls
-        : options.cells;
+      const controlsMap
+        = options.cells ?? options.controls ?? {};
 
-      const controls = Object.keys(rawControls);
+      const controlKeys = Object.keys(controlsMap);
 
-      for (const controlName of controls) {
+      for (const controlKey of controlKeys) {
 
-        const value = rawControls[controlName].value;
+        const value = controlsMap[controlKey].value;
 
         if (value !== undefined)
-          setValueSilent(`${deviceId}/${controlName}`, value);
+          setValueSilent(`${deviceId}/${controlKey}`, value);
 
       }
 
@@ -37,6 +37,16 @@ export function createInstance(): SimulatorInstance {
           return `${deviceId}/${controlName}`;
 
         },
+        getCellValue(controlName: string) {
+
+          return dev[`${deviceId}/${controlName}`];
+
+        },
+        setCellValue(controlName: string, value: MqttValue) {
+
+          dev[`${deviceId}/${controlName}`] = value;
+
+        },
         isVirtual() {
 
           return true;
@@ -44,12 +54,12 @@ export function createInstance(): SimulatorInstance {
         },
         isControlExists(controlName) {
 
-          return controls.includes(controlName);
+          return controlKeys.includes(controlName);
 
         },
         getControl(controlName: string) {
 
-          if (!controls.includes(controlName))
+          if (!controlKeys.includes(controlName))
             return undefined;
 
           return global.getControl(`${deviceId}/${controlName}`);
