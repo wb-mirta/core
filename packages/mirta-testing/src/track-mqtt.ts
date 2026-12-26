@@ -1,5 +1,5 @@
 import { useEvent, type EventRaiser } from 'mirta';
-import { type MqttMessageEventHandler, type SimulatorInstance } from './types';
+import type { MqttMessageEventHandler, SimulatorInstance, RunPayload } from './types';
 import { setValueSilent } from './dev';
 
 interface WithDevice {
@@ -8,7 +8,7 @@ interface WithDevice {
 
 export interface TrackMqttSimulator extends SimulatorInstance {
   /** Отправляет одно или несколько сообщений. */
-  publish(payload: WbRules.MqttMessage | WbRules.MqttMessage[]): void;
+  publish(payload: RunPayload | RunPayload[]): void;
   withDevice(deviceId: string): WithDevice;
 }
 
@@ -52,7 +52,7 @@ function createInstance(): TrackMqttSimulator {
 
   }
 
-  function publish(payload: WbRules.MqttMessage | WbRules.MqttMessage[]): void {
+  function publish(payload: RunPayload | RunPayload[]): void {
 
     payload = Array.isArray(payload) ? payload : [payload];
 
@@ -68,7 +68,12 @@ function createInstance(): TrackMqttSimulator {
       }
 
       // Инициируем событие. Ивент не проверяет изменения, он просто вызывает коллбек.
-      mqttEvent.raise(item);
+      mqttEvent.raise({
+        topic: item.topic,
+        value: item.value,
+        qos: item.qos ?? 0,
+        retained: item.retained ?? false,
+      });
 
     });
 

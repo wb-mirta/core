@@ -1,5 +1,5 @@
 import { useEvent, type EventRaiser } from 'mirta';
-import { type MqttMessageEventHandler, type SimulatorInstance } from './types';
+import type { MqttMessageEventHandler, SimulatorInstance, RunPayload } from './types';
 import { setValueSilent } from './dev';
 
 interface RunOptions {
@@ -11,7 +11,7 @@ interface RunOptions {
 export interface DefineRuleSimulator extends SimulatorInstance {
 
   /** Отправляет одно или несколько сообщений. */
-  run(payload: WbRules.MqttMessage | WbRules.MqttMessage[], options?: RunOptions): void;
+  run(payload: RunPayload | RunPayload[], options?: RunOptions): void;
 
 }
 
@@ -46,7 +46,7 @@ function createInstance(): DefineRuleSimulator {
   }
 
   /** Отправляет одно или несколько сообщений */
-  function run(payload: WbRules.MqttMessage | WbRules.MqttMessage[], options: RunOptions = {}): void {
+  function run(payload: RunPayload | RunPayload[], options: RunOptions = {}): void {
 
     const { force = false } = options;
 
@@ -65,7 +65,12 @@ function createInstance(): DefineRuleSimulator {
       setValueSilent(item.topic, item.value);
 
       // Инициируем событие. Ивент не проверяет изменения, он просто вызывает коллбек.
-      mqttEvent.raise(item);
+      mqttEvent.raise({
+        topic: item.topic,
+        value: item.value,
+        qos: item.qos ?? 0,
+        retained: item.retained ?? false,
+      });
 
     });
 
