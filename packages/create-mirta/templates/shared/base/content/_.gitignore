@@ -22,7 +22,8 @@ coverage
 .vscode/*
 !.vscode/extensions.json
 .gigaide
-.idea
+.idea/*
+!.idea/runConfigurations/
 *.suo
 *.ntvs*
 *.njsproj
