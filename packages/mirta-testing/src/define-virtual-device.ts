@@ -1,12 +1,15 @@
 import { mock } from 'vitest-mock-extended';
 import { useGetDevice } from '#get-device';
-import { SimulatorInstance } from '#types';
+import { useTrackMqtt } from '#track-mqtt';
 import { setValueSilent } from '#dev';
+import { SimulatorInstance } from '#types';
+
 import MqttValue = WbRules.MqttValue;
 
 export function createInstance(): SimulatorInstance {
 
   const getDevice = useGetDevice();
+  const trackMqtt = useTrackMqtt();
 
   function reset() {
 
@@ -63,6 +66,16 @@ export function createInstance(): SimulatorInstance {
             return undefined;
 
           return global.getControl(`${deviceId}/${controlName}`);
+
+        },
+        publish(topic: string, message: MqttValue) {
+
+          const normalizedTopic = topic.replace(/^\/+/, '');
+
+          trackMqtt.publish({
+            topic: `/devices/${deviceId}/${normalizedTopic}`,
+            value: message,
+          });
 
         },
       });
