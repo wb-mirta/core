@@ -97,7 +97,7 @@ export async function ensureAgentIsRunningAsync(context: AuthContext): Promise<v
   }
   catch (e) {
 
-    throw new Error(`Failed to start ssh-agent: ${e instanceof Error ? e.message : String(e)}`);
+    throw new Error(`Failed to start ssh-agent: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
 
   }
 

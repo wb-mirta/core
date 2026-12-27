@@ -1,17 +1,10 @@
-import { defineConfig } from './config';
-import { DEFAULT_SSH_HOSTNAME, DEFAULT_SSH_USERNAME } from './constants';
-import type { DeployFrom, DeployTo } from './types';
+import { defineConfig } from '#config';
+import { DEFAULT_SSH_HOSTNAME, DEFAULT_SSH_USERNAME } from '#constants';
+import type { DeployFrom, DeployTo } from '#types';
 
 /**
  * Экспортируемая конфигурация по умолчанию (zero-config).
- *
- * Содержит:
- * - Подключение `default` по SSH к стандартному адресу
- * - Профиль деплоя `default`, использующий это подключение
- * - Маппинг `wb-rules-es5` для синхронизации скомпилированных модулей и правил wb-rules
- *
- * @since 0.4.0
- *
+ * @since 0.5.5
  **/
 export default defineConfig({
 
@@ -24,6 +17,10 @@ export default defineConfig({
    **/
   connections: {
     'default': `ssh://${DEFAULT_SSH_USERNAME}@${DEFAULT_SSH_HOSTNAME}`,
+  },
+
+  build: {
+    target: 'wb20',
   },
 
   deploy: {

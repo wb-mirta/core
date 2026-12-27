@@ -1,10 +1,11 @@
-import { ExecutionResult, OperationCanceledError, STDIO_CAPTURE_ERRORS, STDIO_CAPTURE_OUTPUT, STDIO_PIPED } from '#utils/shell';
+import chalk from 'chalk';
+
+import { SSH_DIR } from '#auth/constants';
 import { AuthContext } from '#auth/types';
 import { t } from '#i18n';
 import { logger } from '#utils/logger';
 import { prompts } from '#utils/prompts';
-import chalk from 'chalk';
-import { SSH_DIR } from '#auth/constants';
+import { ExecutionResult, OperationCanceledError, STDIO_CAPTURE_ERRORS, STDIO_CAPTURE_OUTPUT, STDIO_PIPED } from '#utils/shell';
 
 /**
  * Приоритетные типы SSH-ключей, используемые при выборе ключа хоста.

@@ -1,108 +1,8 @@
 /**
- * Путь к модулю PKCS#11 (например, для Rutoken).
- * Отличается от обычной строки для предотвращения передачи некорректных значений.
- *
- * @since 0.4.0
- *
- **/
-export type Pkcs11Path = Branded<string, 'Pkcs11Path'>;
-
-/**
- * Путь к приватному SSH-ключу.
- * Используется для аутентификации через ssh-agent.
- *
- * @since 0.4.0
- *
- **/
-export type KeyPath = Branded<string, 'KeyPath'>;
-
-/**
- * Время жизни ключа или токена в формате OpenSSH (например, '30m', '1h', '1h30m').
- * Поддерживается в параметрах подключения.
- *
- * @since 0.4.0
- *
- **/
-export type TimeToLive = Branded<string, 'TimeToLive'>;
-
-/**
- * Имя дистрибутива WSL2 (например, 'Ubuntu-22.04').
- * Используется для выполнения команд в нужной среде на Windows.
- *
- * @since 0.4.0
- *
- **/
-export type WslDistroName = Branded<string, 'WslDistro'>;
-
-/**
- * Описание подключения к удалённому хосту по SSH.
- *
- * Поддерживает:
- * - PKCS#11 токен
- * - Приватный ключ
- * - Указание TTL для ключа
- * - Выполнение через WSL2
- *
- * @since 0.4.0
- *
- **/
-export interface MirtaConnection extends Record<string, unknown> {
-
-  /**
-   * Тип подключения. На данный момент поддерживается только 'ssh'.
-   *
-   **/
-  type: string;
-
-  /**
-   * Адрес хоста (IP или домен).
-   *
-   **/
-  hostname: string;
-
-  /**
-   * Порт SSH (по умолчанию 22).
-   *
-   **/
-  port?: number;
-
-  /**
-   * Имя пользователя (по умолчанию 'root').
-   *
-   **/
-  username?: string;
-
-  /**
-   * Путь к библиотеке PKCS#11 (например, `/usr/lib/librtpkcs11ecp.so`).
-   *
-   **/
-  pkcs11?: Pkcs11Path;
-
-  /**
-   * Путь к приватному SSH-ключу.
-   *
-   **/
-  key?: KeyPath;
-
-  /**
-   * Время жизни ключа в ssh-agent (например, '30m', '1h', '1h30m').
-   *
-   **/
-  ttl?: TimeToLive;
-
-  /**
-   * Имя дистрибутива WSL2 для выполнения команд на Windows.
-   *
-   **/
-  wsl?: WslDistroName;
-
-}
-
-/**
  * Исходный путь для синхронизации (относительно корня проекта).
  * Отличается от обычной строки для типобезопасности.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export type DeployFrom = Branded<string, 'DeployFrom'>;
@@ -111,7 +11,7 @@ export type DeployFrom = Branded<string, 'DeployFrom'>;
  * Целевой путь на контроллере (абсолютный).
  * Отличается от обычной строки для типобезопасности.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export type DeployTo = Branded<string, 'DeployTo'>;
@@ -120,7 +20,7 @@ export type DeployTo = Branded<string, 'DeployTo'>;
  * Правило синхронизации файлов при деплое.
  * Определяет, что и куда копируется, и с какими опциями.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export interface DeployMapping {
@@ -198,7 +98,7 @@ export interface DeployProfile {
 /**
  * Конфигурация деплоя.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export interface DeployConfig {
@@ -221,7 +121,7 @@ export interface DeployConfig {
 /**
  * Конфигурация проекта (шаблоны, ресурсы и т.д.).
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export interface ProjectConfig {
@@ -237,11 +137,44 @@ export interface ProjectConfig {
 }
 
 /**
+ * Целевая версия `wb-rules`.
+ *
+ * - `'wb20'` — версия 2.0 (движок Duktape, стандарт ES5).
+ * - `'wb30'` — версия 3.0 (движок QuickJS, современные стандарты ES).
+ *
+ * @since 0.5.5
+ *
+ **/
+export type BuildTarget = 'wb20' | 'wb30';
+
+/**
+ * Конфигурация сборки проекта.
+ *
+ * Задаёт целевой уровень `wb-rules`, от которого зависят
+ * параметры транспиляции и директория выходных артефактов.
+ *
+ * @since 0.5.5
+ *
+ **/
+export interface BuildConfig {
+
+  /**
+   * Целевой уровень `wb-rules`.
+   *
+   * Влияет на пайплайн сборки и директорию вывода (`dist/es5` или `dist/wb30`).
+   * По умолчанию — `'wb20'`.
+   *
+   **/
+  target?: BuildTarget;
+
+}
+
+/**
  * Основной объект конфигурации Mirta CLI.
  *
  * Корневой тип для `mirta.config.json`.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export interface MirtaConfig {
@@ -253,16 +186,13 @@ export interface MirtaConfig {
    **/
   connections?: Record<string, string | Record<string, unknown>>;
 
-  /**
-   * Настройки деплоя: маппинги, профили.
-   *
-   **/
+  /** Настройки сборки: целевой уровень wb-rules. */
+  build?: BuildConfig;
+
+  /** Настройки деплоя: маппинги, профили. */
   deploy?: DeployConfig;
 
-  /**
-   * Настройки проекта: шаблоны и т.д.
-   *
-   **/
+  /** Настройки проекта: шаблоны и т.д. */
   project?: ProjectConfig;
 
 }

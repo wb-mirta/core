@@ -1,10 +1,15 @@
-import type { DeployMapping, MirtaConnection } from '#config/types';
-import { logger } from '#utils/logger';
-import { t } from '#i18n';
-import { runCommandAsync, STDIO_INTERACTIVE } from '#utils/shell';
+import {
+  DEFAULT_SSH_PORT,
+  isExistsAsync,
+  resolveSubpath,
+  type DeployMapping
+} from '@mirta/config';
+
 import { SSH_AUTH_SOCK } from '#auth/constants';
-import { KNOWN_SSH_PORT } from '#config/constants';
-import { isExistsAsync, resolveSubpath } from '#src/utils/file-system';
+import type { MirtaConnection } from '#connection/types';
+import { t } from '#i18n';
+import { logger } from '#utils/logger';
+import { runCommandAsync, STDIO_INTERACTIVE } from '#utils/shell';
 
 /**
  * Параметры для выполнения команды rsync.
@@ -86,7 +91,7 @@ export async function runRsyncAsync(options: RunRsyncOptions): Promise<void> {
 
   const sshParts: string[] = [];
 
-  if (connection.port && connection.port !== KNOWN_SSH_PORT)
+  if (connection.port && connection.port !== DEFAULT_SSH_PORT)
     sshParts.push(`-p ${connection.port}`);
 
   if (sshParts.length > 0)

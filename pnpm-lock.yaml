@@ -433,6 +433,9 @@ importers:
       '@mirta/basics':
         specifier: workspace:*
         version: link:../mirta-basics
+      '@mirta/config':
+        specifier: workspace:*
+        version: link:../mirta-config
       '@mirta/env-loader':
         specifier: workspace:*
         version: link:../mirta-env-loader
@@ -467,6 +470,18 @@ importers:
       '@types/semver':
         specifier: ^7.8.0
         version: 7.8.0
+
+  packages/mirta-config:
+    dependencies:
+      '@mirta/basics':
+        specifier: workspace:*
+        version: link:../mirta-basics
+      '@mirta/package':
+        specifier: workspace:*
+        version: link:../mirta-package
+      jsonc-parser:
+        specifier: ^3.3.1
+        version: 3.3.1
 
   packages/mirta-env-loader:
     dependencies:

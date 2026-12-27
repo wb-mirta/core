@@ -1,5 +1,5 @@
-import { t } from '#src/i18n';
-import { replaceEnvVars } from '#src/utils/env';
+import { t } from '#i18n';
+import { replaceEnvVars } from '#utils/env';
 import { logger } from '#utils/logger';
 
 /**

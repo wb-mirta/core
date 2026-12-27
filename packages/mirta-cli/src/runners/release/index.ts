@@ -1,16 +1,19 @@
-import { getCurrentVersion } from '#src/utils/package';
-import type { StagedArgs } from '@mirta/staged-args';
-import { prerelease } from 'semver';
-import { parseArgs } from './args';
-import { determineTargetVersion } from './version';
-import { checkIsInWorkTreeAsync } from '#src/utils/github';
-import { runGitChecksAsync } from './git-checks';
-import type { ReleaseContext } from './types';
-import { prompts } from '#src/utils/prompts';
-import { executeReleaseAsync } from './release';
 import chalk from 'chalk';
-import { resolveConfigAsync } from '#src/config/resolve';
+import { prerelease } from 'semver';
+
+import { resolveConfigAsync } from '@mirta/config';
+import type { StagedArgs } from '@mirta/staged-args';
+
+import { checkIsInWorkTreeAsync } from '#utils/github';
 import { logger } from '#utils/logger';
+import { getCurrentVersion } from '#utils/package';
+import { prompts } from '#utils/prompts';
+
+import { parseArgs } from './args';
+import { runGitChecksAsync } from './git-checks';
+import { executeReleaseAsync } from './release';
+import type { ReleaseContext } from './types';
+import { determineTargetVersion } from './version';
 
 const { yellow } = chalk;
 

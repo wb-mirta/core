@@ -1,21 +1,21 @@
-import type { MirtaConfig } from '#src/config/types';
+import type { MirtaConfig } from '@mirta/config';
 
-vi.mock('#src/i18n', () => ({
+vi.mock('#i18n', () => ({
   t: vi.fn((key: string) => key),
   getLocale: vi.fn(() => 'en-US'),
   setLocaleAsync: vi.fn(),
 }));
 
-vi.mock('#src/utils/env', () => ({
+vi.mock('#utils/env', () => ({
   replaceEnvVars: vi.fn((input: string) => input),
 }));
 
-const { replaceEnvVars } = await import('#src/utils/env');
+const { replaceEnvVars } = await import('#utils/env');
 const mockReplaceEnvVars = vi.mocked(replaceEnvVars);
 
 const {
   resolveConnection,
-} = await import('#src/config/connection');
+} = await import('#connection');
 
 describe('resolveConnection', () => {
 

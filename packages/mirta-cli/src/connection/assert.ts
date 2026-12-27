@@ -1,5 +1,5 @@
 import { isNumber, isString } from '@mirta/basics';
-import type { MirtaConnection } from '../types';
+import type { MirtaConnection } from './types';
 
 /**
  * Регулярное выражение для проверки формата времени в стиле OpenSSH.

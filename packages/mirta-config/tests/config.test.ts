@@ -1,4 +1,4 @@
-import { SourceError } from '#src/errors/source-error';
+import { SourceError } from '#errors/source-error';
 
 vi.mock('node:fs/promises', () => ({
   readFile: vi.fn(),
@@ -19,7 +19,7 @@ const fsPromises = await import('node:fs/promises');
 const mockReadFile = vi.mocked(fsPromises.readFile);
 const mockAccess = vi.mocked(fsPromises.access);
 
-const { defineConfig, parseConfigJson, readConfigAsync } = await import('#src/config/config');
+const { defineConfig, parseConfigJson, readConfigAsync } = await import('#config');
 
 describe('defineConfig', () => {
 

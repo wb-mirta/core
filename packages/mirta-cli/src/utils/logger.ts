@@ -1,5 +1,5 @@
 import chalk, { type ChalkInstance } from 'chalk';
-import { t } from '#src/i18n';
+import { t } from '#i18n';
 
 /**
  * Базовые уровни логирования.

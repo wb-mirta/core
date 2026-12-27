@@ -1,9 +1,9 @@
-import { THIS_PACKAGE_NAME } from '#src/constants';
+import { THIS_PACKAGE_NAME } from '#constants';
 
 /**
  * Специализированный класс для обработки ошибок, связанных с разбором JSONC.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export class JsoncSyntaxError extends Error {

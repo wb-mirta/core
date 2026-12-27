@@ -1,14 +1,16 @@
-import type { MirtaConfig } from './types';
-import { readConfigAsync } from './config';
-import { DEFAULT_CONFIG_FILE } from './constants';
 import { deepMerge } from '@mirta/basics/object';
+
+import { readConfigAsync } from '#config';
+import { DEFAULT_CONFIG_FILE } from '#constants';
+import type { MirtaConfig } from '#types';
+import { SourceError } from '#errors/source-error';
+
 import defaultConfig from './default';
-import { SourceError } from '#src/errors/source-error';
 
 /**
  * Результат разрешения конфигурации.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export interface ResolvedConfig {

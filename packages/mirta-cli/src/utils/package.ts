@@ -1,20 +1,16 @@
+import chalk from 'chalk';
+import { glob, writeFile } from 'node:fs/promises';
 import nodePath, { posix } from 'node:path';
-
 import pMap from 'p-map';
 
-import { glob, writeFile } from 'node:fs/promises';
-
-import { resolveMonorepoContextAsync, type PackageDefinition } from '@mirta/workspace';
+import type { MirtaConfig } from '@mirta/config';
 import { PackageError, readPackageAsync, resolvePackagePath, toPosix, type Package } from '@mirta/package';
+import { resolveMonorepoContextAsync, type PackageDefinition } from '@mirta/workspace';
 
-import { THIS_PACKAGE_NAME } from '#src/constants';
-
-import { runCommandAsync } from '#utils/shell';
-
-import chalk from 'chalk';
-import { t } from '../i18n';
-import type { MirtaConfig } from '#src/config/types';
+import { THIS_PACKAGE_NAME } from '#constants';
+import { t } from '#i18n';
 import { logger } from '#utils/logger';
+import { runCommandAsync } from '#utils/shell';
 
 const { yellow } = chalk;
 

@@ -1,5 +1,5 @@
-import { KNOWN_SSH_PORT } from '../constants';
-import type { MirtaConnection } from '../types';
+import { DEFAULT_SSH_PORT } from '@mirta/config';
+import type { MirtaConnection } from './types';
 
 export { resolveConnection } from './resolve';
 
@@ -16,7 +16,7 @@ export function getConnectionTarget(connection: MirtaConnection) {
 
   let target = `${connection.username}@${connection.hostname}`;
 
-  if (connection.port && connection.port !== KNOWN_SSH_PORT)
+  if (connection.port && connection.port !== DEFAULT_SSH_PORT)
     target += `:${connection.port}`;
 
   return target;

@@ -1,4 +1,4 @@
-import { assertNoParseErrors } from '#src/utils/assertions';
+import { assertNoParseErrors } from '#utils/assertions';
 import { logger } from '#utils/logger';
 import type { StagedArgs, OptionSchema } from '@mirta/staged-args';
 

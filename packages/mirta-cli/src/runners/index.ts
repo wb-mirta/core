@@ -1,6 +1,7 @@
-import type { StagedArgs } from '@mirta/staged-args';
 import { suggestClosest } from '@mirta/basics/fuzzy';
-import { t } from '../i18n';
+import type { StagedArgs } from '@mirta/staged-args';
+
+import { t } from '#i18n';
 
 type AsyncRunner = (args: StagedArgs) => Promise<void>;
 

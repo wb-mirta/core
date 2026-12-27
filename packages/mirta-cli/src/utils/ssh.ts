@@ -1,5 +1,5 @@
 import { SSH_AUTH_SOCK } from '#auth/constants';
-import type { MirtaConnection } from '#config/types';
+import type { MirtaConnection } from '#connection/types';
 import { runCommandAsync, STDIO_CAPTURE_ERRORS, STDIO_INTERACTIVE } from './shell';
 
 /**
