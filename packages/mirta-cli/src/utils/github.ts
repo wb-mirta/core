@@ -95,7 +95,7 @@ export async function getRepositoryDetails() {
   // git@github.com:wb-mirta/core.git
   // https://github.com/wb-mirta/core.git
   //
-  const regex = /^(?:git@|https:\/\/)(?:[^/:]+)[/:]?(.*?).git$/i;
+  const regex = /^(?:git@|https:\/\/)[^/:]+[/:]?(.*?).git$/i;
 
   const match = regex
     .exec(stdout);
@@ -127,7 +127,7 @@ async function getBranchAsync() {
 /** Проверяет, синхронизирован ли текущий HEAD с удаленным. */
 export async function assertIsSyncedWithRemoteAsync(repository: string) {
 
-  let isSynced = false;
+  let isSynced: boolean;
 
   try {
 
@@ -154,7 +154,7 @@ export async function assertIsSyncedWithRemoteAsync(repository: string) {
 /** Проверяет успешность CI-построения последнего коммита. */
 export async function assertWorkflowResultAsync(repository: string, name: string) {
 
-  let isBuildPassed = false;
+  let isBuildPassed: boolean;
 
   try {
 

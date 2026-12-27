@@ -1,8 +1,8 @@
-import { THIS_PACKAGE_NAME } from '#src/constants';
-import type { MonorepoContext } from '@mirta/workspace';
 import type { GlobOptions } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Mock } from 'vitest';
+import type { MonorepoContext } from '@mirta/workspace';
+import { THIS_PACKAGE_NAME } from '#constants';
 
 vi.mock('#utils/shell', () => ({
   runCommandAsync: vi.fn(),
@@ -34,6 +34,7 @@ vi.mock('node:fs', () => ({
 vi.mock('node:fs/promises', () => ({
   glob: vi.fn(),
   writeFile: vi.fn().mockResolvedValue(undefined),
+  readFile: vi.fn(),
 }));
 
 vi.mock('#utils/logger', () => ({
@@ -51,7 +52,7 @@ vi.mock('#utils/logger', () => ({
   },
 }));
 
-vi.mock('#src/i18n', () => ({
+vi.mock('#i18n', () => ({
   t: vi.fn((key: string) => key),
   getLocale: vi.fn(() => 'en-US'),
   setLocaleAsync: vi.fn(),

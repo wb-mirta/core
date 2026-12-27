@@ -1,4 +1,4 @@
-import { assertIsSyncedWithRemoteAsync, assertWorkflowResultAsync, getRepositoryDetails } from '#src/utils/github';
+import { assertIsSyncedWithRemoteAsync, assertWorkflowResultAsync, getRepositoryDetails } from '#utils/github';
 import { logger } from '#utils/logger';
 import chalk from 'chalk';
 import type { ReleaseContext } from './types';

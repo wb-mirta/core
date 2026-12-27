@@ -1,11 +1,14 @@
-import { hasScript, updateVersion } from '#src/utils/package';
-import { prompts } from '#src/utils/prompts';
-import { runCommandAsync } from '#src/utils/shell';
 import chalk from 'chalk';
-import type { ReleaseContext } from './types';
-import { t } from '#src/i18n/index';
-import type { MirtaConfig } from '#src/config/types';
+
+import type { MirtaConfig } from '@mirta/config';
+
+import { t } from '#i18n';
 import { logger } from '#utils/logger';
+import { hasScript, updateVersion } from '#utils/package';
+import { prompts } from '#utils/prompts';
+import { runCommandAsync } from '#utils/shell';
+
+import type { ReleaseContext } from './types';
 
 const { yellow } = chalk;
 

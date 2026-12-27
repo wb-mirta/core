@@ -1,19 +1,19 @@
-vi.mock('#src/utils/env', () => ({
+vi.mock('#utils/env', () => ({
   replaceEnvVars: vi.fn((input: string) => input),
 }));
 
-vi.mock('#src/i18n', () => ({
+vi.mock('#i18n', () => ({
   t: vi.fn((key: string) => key),
   getLocale: vi.fn(() => 'en-US'),
   setLocaleAsync: vi.fn(),
 }));
 
-const { replaceEnvVars } = await import('#src/utils/env');
+const { replaceEnvVars } = await import('#utils/env');
 const mockReplaceEnvVars = vi.mocked(replaceEnvVars);
 
 const {
   parseConnectionString,
-} = await import('#src/config/connection/parse');
+} = await import('#connection/parse');
 
 describe('parseConnectionString', () => {
 

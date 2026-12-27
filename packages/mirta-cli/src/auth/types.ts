@@ -1,5 +1,5 @@
-import type { Pkcs11Path, KeyPath, TimeToLive } from '#src/config/types';
-import type { RunAsync } from '#src/utils/shell';
+import type { Pkcs11Path, KeyPath, TimeToLive } from '#connection/types';
+import type { RunAsync } from '#utils/shell';
 
 /**
  * Контекст выполнения операций аутентификации.

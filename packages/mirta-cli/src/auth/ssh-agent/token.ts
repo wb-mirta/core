@@ -1,9 +1,10 @@
-import type { Pkcs11Path } from '#src/config/types';
-import { logger } from '#utils/logger';
-import { STDIO_INTERACTIVE } from '#src/utils/shell';
 import { SSH_AUTH_SOCK } from '#auth/constants';
-import { hasEntryAsync } from './entry';
 import type { AuthContext } from '#auth/types';
+import type { Pkcs11Path } from '#connection/types';
+import { logger } from '#utils/logger';
+import { STDIO_INTERACTIVE } from '#utils/shell';
+
+import { hasEntryAsync } from './entry';
 
 /**
  * Удаляет PKCS#11 токен из SSH-агента.

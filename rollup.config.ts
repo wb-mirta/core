@@ -56,6 +56,7 @@ const configs = [
   ...buildPackage('mirta-package'),
   ...buildPackage('mirta-workspace'),
   ...buildPackage('mirta-i18n'),
+  ...buildPackage('mirta-config'),
   ...buildPackage('mirta-rollup', [
     'src/index.ts',
     'src/config.ts',

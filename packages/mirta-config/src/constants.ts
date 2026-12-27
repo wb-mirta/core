@@ -1,8 +1,12 @@
 /**
+ * Имя текущего пакета.
+ * @since 0.5.5
+ **/
+export const THIS_PACKAGE_NAME = '@mirta/config';
+
+/**
  * Имя файла конфигурации по умолчанию.
- *
- * @since 0.4.0
- *
+ * @since 0.5.5
  **/
 export const DEFAULT_CONFIG_FILE = 'mirta.config.json';
 
@@ -11,8 +15,7 @@ export const DEFAULT_CONFIG_FILE = 'mirta.config.json';
  *
  * Используется, когда значение отсутствует в строке подключения.
  *
- * @since 0.4.0
- *
+ * @since 0.5.5
  **/
 export const DEFAULT_SSH_USERNAME = 'root';
 
@@ -21,15 +24,12 @@ export const DEFAULT_SSH_USERNAME = 'root';
  *
  * Используется, когда значение отсутствует в строке подключения.
  *
- * @since 0.4.0
- *
+ * @since 0.5.5
  **/
 export const DEFAULT_SSH_HOSTNAME = '192.168.42.1';
 
 /**
  * Стандартный порт SSH.
- *
- * @since 0.4.0
- *
+ * @since 0.5.5
  **/
-export const KNOWN_SSH_PORT = 22;
+export const DEFAULT_SSH_PORT = 22;

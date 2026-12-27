@@ -1,11 +1,12 @@
-import { runCommandAsync } from '#src/utils/shell';
-import type { MirtaConnection } from '#src/config/types';
-import type { AuthContext } from './types';
-import { ensureAgentIsRunningAsync } from './ssh-agent/agent';
-import { hasTokenAsync, addTokenAsync, removeTokenAsync } from './ssh-agent/token';
-import { hasKeyAsync, addKeyAsync } from './ssh-agent/key';
+import type { MirtaConnection } from '#connection/types';
 import { logger } from '#utils/logger';
+import { runCommandAsync } from '#utils/shell';
+
 import { confirmHost } from './ssh/host';
+import { ensureAgentIsRunningAsync } from './ssh-agent/agent';
+import { hasKeyAsync, addKeyAsync } from './ssh-agent/key';
+import { hasTokenAsync, addTokenAsync, removeTokenAsync } from './ssh-agent/token';
+import type { AuthContext } from './types';
 
 /**
  * Выполняет аутентификацию подключения к контроллеру через SSH-агент.

@@ -1,4 +1,4 @@
-import { assertConnectionIsValid } from '#src/config/connection/assert';
+import { assertConnectionIsValid } from '#connection/assert';
 
 describe('assertConnectionIsValid', () => {
 

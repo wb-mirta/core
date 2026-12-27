@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { isExistsAsync, resolveSubpath } from '#src/utils/file-system';
-import type { MirtaConfig } from './types';
-import { SourceError } from '#src/errors/source-error';
 import { join } from 'node:path/posix';
 import jsonc from 'jsonc-parser';
-import { JsoncSyntaxError } from '#src/errors/jsonc-error';
+
+import { SourceError } from '#errors/source-error';
+import { JsoncSyntaxError } from '#errors/jsonc-error';
+import type { MirtaConfig } from '#types';
+import { isExistsAsync, resolveSubpath } from '#utils/file-system';
 
 const errorMessages: ReadonlyMap<jsonc.ParseErrorCode, string> = new Map<jsonc.ParseErrorCode, string>([
   [jsonc.ParseErrorCode.InvalidSymbol, 'Invalid symbol encountered'],
@@ -48,7 +49,7 @@ function getErrorMessage(errorCode: jsonc.ParseErrorCode): string {
  * @param config - Объект конфигурации Mirta.
  * @returns Тот же объект, что и входе.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export function defineConfig(config: MirtaConfig): MirtaConfig {
@@ -66,7 +67,7 @@ export function defineConfig(config: MirtaConfig): MirtaConfig {
  * @returns Распарсенный объект.
  * @throws {SourceError} Если JSON имеет неверный формат или корень не является объектом.
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export function parseConfigJson(content: string): object {
@@ -112,7 +113,7 @@ export function parseConfigJson(content: string): object {
  * - `file.accessDenied` — нет прав на чтение
  * - `file.failedToRead` — другие ошибки чтения
  *
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export async function readConfigAsync(rootDir: string, pathInput: string): Promise<MirtaConfig | undefined> {

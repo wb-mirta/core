@@ -1,4 +1,4 @@
-vi.mock('#src/i18n', () => ({
+vi.mock('#i18n', () => ({
   t: vi.fn((key: string) => key),
   getLocale: vi.fn(() => 'en-US'),
   setLocaleAsync: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock('#utils/logger', () => ({
 
 const {
   getConnectionTarget,
-} = await import('#src/config/connection');
+} = await import('#connection');
 
 describe('getConnectionTarget', () => {
 

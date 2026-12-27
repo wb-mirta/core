@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { getLocale } from '#src/i18n';
+import { getLocale } from '#i18n';
 
 const { dim, yellow } = chalk;
 

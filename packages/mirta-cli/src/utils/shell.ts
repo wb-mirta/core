@@ -1,5 +1,5 @@
 import { spawn, type IOType, type SpawnOptions } from 'node:child_process';
-import type { WslDistroName } from '#src/config/types';
+import type { WslDistroName } from '#connection/types';
 import { logger } from '#utils/logger';
 
 /**

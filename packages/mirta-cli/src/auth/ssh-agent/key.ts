@@ -1,8 +1,8 @@
-import type { KeyPath } from '#config/types';
+import { SSH_AUTH_SOCK } from '#auth/constants';
+import type { KeyPath } from '#connection/types';
 import { expandHomeDir } from '#utils/file-system';
 import { logger } from '#utils/logger';
 import { STDIO_PASSPHRASE } from '#utils/shell';
-import { SSH_AUTH_SOCK } from '#auth/constants';
 import { hasEntryAsync } from './entry';
 import type { AuthContext } from '#auth/types';
 

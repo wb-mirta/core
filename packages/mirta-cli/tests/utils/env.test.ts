@@ -5,7 +5,7 @@ vi.mock('@mirta/env-loader', () => ({
 const envLoader = await import('@mirta/env-loader');
 const mockLoadEnv = vi.mocked(envLoader.loadEnv);
 
-const { loadEnv, replaceEnvVars, __resetInternalState } = await import('#src/utils/env');
+const { loadEnv, replaceEnvVars, __resetInternalState } = await import('#utils/env');
 
 describe('loadEnv', () => {
 

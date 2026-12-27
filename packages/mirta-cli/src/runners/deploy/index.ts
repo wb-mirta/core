@@ -1,18 +1,22 @@
 import chalk from 'chalk';
+
 import { isString } from '@mirta/basics';
-import { getConnectionTarget, resolveConnection } from '#config/connection';
-import { logger } from '#utils/logger';
-import { t } from '#i18n';
-import { runRsyncAsync } from './rsync';
+import { resolveConfigAsync } from '@mirta/config';
 import type { StagedArgs } from '@mirta/staged-args';
-import { parseArgs } from './args';
-import { resolveConfigAsync } from '#config/resolve';
-import { authenticateAsync } from '#auth';
 import { resolveWorkspaceContextAsync } from '@mirta/workspace';
+
+import { authenticateAsync } from '#auth';
+import { getConnectionTarget, resolveConnection } from '#connection';
+import { t } from '#i18n';
 import { loadEnv } from '#utils/env';
+import { logger } from '#utils/logger';
 import { hasRemoteGroupAsync } from '#utils/ssh';
-import { RECOMMENDED_GROUP } from './constants';
 import { assertWsl2ConfiguredAsync } from '#utils/wsl';
+
+import { runRsyncAsync } from './rsync';
+import { parseArgs } from './args';
+
+import { RECOMMENDED_GROUP } from './constants';
 
 const { yellow } = chalk;
 
@@ -154,7 +158,6 @@ export async function runAsync(args: StagedArgs) {
   // Финальное сообщение.
   logger.success(isDryRun
     ? t('deploy.simulationComplete')
-    : t('deploy.successful')
-  );
+    : t('deploy.successful'));
 
 }

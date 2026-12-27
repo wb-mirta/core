@@ -1,9 +1,9 @@
-import type { MirtaConfig, MirtaConnection } from '../types';
-import { DEFAULT_SSH_USERNAME } from '../constants';
-import { replaceEnvVars } from '#src/utils/env';
 import { isNumber, isString } from '@mirta/basics';
+import { DEFAULT_SSH_USERNAME, type MirtaConfig } from '@mirta/config';
+import { replaceEnvVars } from '#utils/env';
 import { assertConnectionIsValid } from './assert';
 import { parseConnectionString } from './parse';
+import type { MirtaConnection } from './types';
 
 /**
  * Разрешает имя подключения в полный объект `MirtaConnection`.

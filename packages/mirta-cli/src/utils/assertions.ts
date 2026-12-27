@@ -1,6 +1,6 @@
-import type { ParseError, Result } from '@mirta/staged-args';
-import { t } from '#src/i18n';
 import chalk from 'chalk';
+import type { ParseError, Result } from '@mirta/staged-args';
+import { t } from '#i18n';
 
 export function assertNoParseErrors<TData>(
   result: Result<TData, ParseError>

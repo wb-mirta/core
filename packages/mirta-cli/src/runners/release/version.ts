@@ -1,10 +1,11 @@
-import { prompts } from '#src/utils/prompts';
-import { inc, valid, type ReleaseType } from 'semver';
+import { inc, type ReleaseType, valid } from 'semver';
+
 import { logger } from '#utils/logger';
+import { prompts } from '#utils/prompts';
 
 function getReleaseTypes(preid: string | undefined): readonly ReleaseType[] {
 
-  const releaseTypes: readonly ReleaseType[] = [
+  return [
     'patch',
     'minor',
     'major',
@@ -13,8 +14,6 @@ function getReleaseTypes(preid: string | undefined): readonly ReleaseType[] {
       : [] as const
     ),
   ] as const;
-
-  return releaseTypes;
 
 }
 

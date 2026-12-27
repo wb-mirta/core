@@ -1,4 +1,4 @@
-import { THIS_PACKAGE_NAME } from '#src/constants';
+import { THIS_PACKAGE_NAME } from '#constants';
 
 /**
  * Специализированный класс для обработки ошибок, связанных с ресурсами проекта.
@@ -7,7 +7,7 @@ import { THIS_PACKAGE_NAME } from '#src/constants';
  * ```ts
  * throw SourceError.get('file.accessDenied', '/path/to/file')
  * ```
- * @since 0.4.0
+ * @since 0.5.5
  *
  **/
 export class SourceError extends Error {
@@ -46,8 +46,7 @@ export class SourceError extends Error {
         // eslint-disable-next-line @typescript-eslint/unbound-method
         ? SourceError.getScoped
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        : SourceError.get
-      );
+        : SourceError.get);
 
   }
 
@@ -117,8 +116,8 @@ export class SourceError extends Error {
     ...args: Parameters<typeof SourceError['codeMappings'][T]>
   ): SourceError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
@@ -154,8 +153,8 @@ export class SourceError extends Error {
     ...args: Parameters<typeof SourceError['codeMappings'][TKey]>
   ): SourceError {
 
-    const messageFn
-      = this.codeMappings[code] as (...args: unknown[]) => string;
+    const messageFn: (...args: unknown[]) => string
+      = this.codeMappings[code];
 
     const message = messageFn(...args);
 
