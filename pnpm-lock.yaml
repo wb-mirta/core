@@ -479,6 +479,9 @@ importers:
       '@mirta/package':
         specifier: workspace:*
         version: link:../mirta-package
+      '@mirta/workspace':
+        specifier: workspace:*
+        version: link:../mirta-workspace
       jsonc-parser:
         specifier: ^3.3.1
         version: 3.3.1

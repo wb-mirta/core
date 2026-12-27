@@ -52,7 +52,10 @@ export async function runAsync(args: StagedArgs) {
   const rootDir = context.rootDir;
 
   // Загрузка и объединение конфигурации.
-  const { config, userConfig } = await resolveConfigAsync(rootDir, argv.config);
+  const { config, userConfig } = await resolveConfigAsync(cwd, {
+    rootDir,
+    configPath: argv.config,
+  });
 
   // Полный набор маппингов из конфигурации.
   const mappingPresets = config.deploy?.mappings ?? {};
