@@ -224,4 +224,18 @@ describe('readConfigAsync', () => {
 
   });
 
+  it('should resolve config path within outer rootDir boundary', async () => {
+
+    mockAccess.mockResolvedValue(undefined);
+    mockReadFile.mockResolvedValue('{}');
+
+    await readConfigAsync('/workspace/projects/app', '/workspace/config/prod.json', '/workspace');
+
+    expect(mockReadFile).toHaveBeenCalledWith(
+      expect.stringContaining('config/prod.json'),
+      'utf-8'
+    );
+
+  });
+
 });

@@ -69,10 +69,13 @@ export async function resolveConfigAsync(
 
   let userConfig: MirtaConfig | undefined;
 
-  if (configPath) {
+  if (configPath !== undefined) {
+
+    if (!configPath.trim())
+      throw SourceError.get('file.notFound', configPath);
 
     // Явный --config <path>: приоритет cwd -> rootDir, без подмешивания mirta.config.json
-    userConfig = await readConfigAsync(cwd, configPath)
+    userConfig = await readConfigAsync(cwd, configPath, rootDir)
       ?? (isMonorepoPackage ? await readConfigAsync(rootDir, configPath) : undefined);
 
     if (!userConfig)
@@ -84,7 +87,7 @@ export async function resolveConfigAsync(
     // Стандартный mirta.config.json: каскадный мерж rootDir <- cwd
     const [rootConfig, localConfig] = await Promise.all([
       isMonorepoPackage ? readConfigAsync(rootDir, DEFAULT_CONFIG_FILE) : undefined,
-      readConfigAsync(cwd, DEFAULT_CONFIG_FILE),
+      readConfigAsync(cwd, DEFAULT_CONFIG_FILE, rootDir),
     ]);
 
     userConfig = rootConfig && localConfig

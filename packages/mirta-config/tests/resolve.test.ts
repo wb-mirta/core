@@ -45,7 +45,12 @@ describe('resolveConfigAsync', () => {
 
     expect(mocks.resolveMonorepoContextAsync).toHaveBeenCalledWith(workspaceRoot);
     expect(mocks.readConfigAsync).toHaveBeenCalledTimes(1);
-    expect(mocks.readConfigAsync).toHaveBeenCalledWith(workspaceRoot, DEFAULT_CONFIG_FILE);
+
+    expect(mocks.readConfigAsync).toHaveBeenCalledWith(
+      workspaceRoot,
+      DEFAULT_CONFIG_FILE,
+      workspaceRoot
+    );
 
     expect(result.userConfig).toBeUndefined();
     expect(result.config).toEqual(defaultConfig);
@@ -111,7 +116,7 @@ describe('resolveConfigAsync', () => {
 
     expect(mocks.readConfigAsync).toHaveBeenCalledTimes(2);
     expect(mocks.readConfigAsync).toHaveBeenNthCalledWith(1, workspaceRoot, DEFAULT_CONFIG_FILE);
-    expect(mocks.readConfigAsync).toHaveBeenNthCalledWith(2, packageDir, DEFAULT_CONFIG_FILE);
+    expect(mocks.readConfigAsync).toHaveBeenNthCalledWith(2, packageDir, DEFAULT_CONFIG_FILE, workspaceRoot);
 
     expect(result.userConfig).toEqual({
       connections: {
@@ -190,9 +195,9 @@ describe('resolveConfigAsync', () => {
       configPath: 'config/prod.json',
     });
 
-    // Читается только packageDir/config/prod.json, без обращения к rootDir
+    // Читается только packageDir/config/prod.json с границей workspaceRoot
     expect(mocks.readConfigAsync).toHaveBeenCalledTimes(1);
-    expect(mocks.readConfigAsync).toHaveBeenCalledWith(packageDir, 'config/prod.json');
+    expect(mocks.readConfigAsync).toHaveBeenCalledWith(packageDir, 'config/prod.json', workspaceRoot);
     expect(result.userConfig).toEqual({ build: { target: 'wb30' } });
     expect(result.config.connections).toEqual(defaultConfig.connections);
 
@@ -215,22 +220,22 @@ describe('resolveConfigAsync', () => {
     });
 
     expect(mocks.readConfigAsync).toHaveBeenCalledTimes(2);
-    expect(mocks.readConfigAsync).toHaveBeenNthCalledWith(1, packageDir, 'config/prod.json');
+    expect(mocks.readConfigAsync).toHaveBeenNthCalledWith(1, packageDir, 'config/prod.json', workspaceRoot);
     expect(mocks.readConfigAsync).toHaveBeenNthCalledWith(2, workspaceRoot, 'config/prod.json');
     expect(result.userConfig).toEqual({ connections: { prod: 'ssh://root@10.0.0.2' } });
 
   });
 
-  it('throws SourceError when explicit configPath is not found in cwd or rootDir', async () => {
-
-    mocks.readConfigAsync.mockResolvedValue(undefined);
+  it('throws SourceError when explicit configPath is empty string', async () => {
 
     await expect(
       resolveConfigAsync(packageDir, {
         rootDir: workspaceRoot,
-        configPath: 'missing.config.json',
+        configPath: '   ',
       })
     ).rejects.toThrow(SourceError);
+
+    expect(mocks.readConfigAsync).not.toHaveBeenCalled();
 
   });
 

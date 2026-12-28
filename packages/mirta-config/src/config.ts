@@ -104,8 +104,9 @@ export function parseConfigJson(content: string): object {
 /**
  * Асинхронно читает и парсит конфигурационный файл.
  *
- * @param rootDir - Корневая директория проекта.
- * @param pathInput - Относительный путь к конфигурационному файлу (например, 'mirta.config.json').
+ * @param baseDir - Корневая директория проекта.
+ * @param configPath - Относительный путь к конфигурационному файлу (например, 'mirta.config.json').
+ * @param rootDir - Корневая директория, ограничивающая допустимую область путей. По умолчанию равна `baseDir`.
  * @returns Объект конфигурации или `undefined`, если файл не существует.
  * @throws {SourceError} С различными кодами ошибок в зависимости от типа проблемы:
  * - `parse.invalidJson` — невалидный JSON
@@ -116,19 +117,23 @@ export function parseConfigJson(content: string): object {
  * @since 0.5.5
  *
  **/
-export async function readConfigAsync(rootDir: string, pathInput: string): Promise<MirtaConfig | undefined> {
+export async function readConfigAsync(
+  baseDir: string,
+  configPath: string,
+  rootDir = baseDir
+): Promise<MirtaConfig | undefined> {
 
-  const configPath = join(
-    rootDir,
-    resolveSubpath(rootDir, pathInput)
+  const resolvedConfigPath = join(
+    baseDir,
+    resolveSubpath(baseDir, configPath, rootDir)
   );
 
-  if (!await isExistsAsync(configPath))
+  if (!await isExistsAsync(resolvedConfigPath))
     return;
 
   try {
 
-    const content = await readFile(configPath, 'utf-8');
+    const content = await readFile(resolvedConfigPath, 'utf-8');
 
     return parseConfigJson(content);
 
@@ -146,11 +151,11 @@ export async function readConfigAsync(rootDir: string, pathInput: string): Promi
       switch (e.code) {
 
         case 'ENOENT':
-          throw SourceError.get('file.notFound', configPath);
+          throw SourceError.get('file.notFound', resolvedConfigPath);
 
         case 'EACCES':
         case 'EPERM':
-          throw SourceError.get('file.accessDenied', configPath);
+          throw SourceError.get('file.accessDenied', resolvedConfigPath);
 
       }
 
@@ -160,7 +165,7 @@ export async function readConfigAsync(rootDir: string, pathInput: string): Promi
       ? e.message
       : String(e);
 
-    throw SourceError.get('file.failedToRead', configPath, message);
+    throw SourceError.get('file.failedToRead', resolvedConfigPath, message);
 
   }
 
