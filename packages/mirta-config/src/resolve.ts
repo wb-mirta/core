@@ -67,29 +67,34 @@ export async function resolveConfigAsync(
 
   const isMonorepoPackage = resolve(rootDir) !== resolve(cwd);
 
-  const [rootConfig, cwdLocalConfig] = await Promise.all([
-    isMonorepoPackage
-      ? readConfigAsync(rootDir, DEFAULT_CONFIG_FILE)
-      : undefined,
-    readConfigAsync(cwd, configPath ?? DEFAULT_CONFIG_FILE),
-  ]);
+  let userConfig: MirtaConfig | undefined;
 
-  let localConfig = cwdLocalConfig;
+  if (configPath) {
 
-  if (!localConfig && configPath && isMonorepoPackage)
-    localConfig = await readConfigAsync(rootDir, configPath);
+    // Явный --config <path>: приоритет cwd -> rootDir, без подмешивания mirta.config.json
+    userConfig = await readConfigAsync(cwd, configPath)
+      ?? (isMonorepoPackage ? await readConfigAsync(rootDir, configPath) : undefined);
 
-  if (!localConfig && configPath)
-    throw SourceError.get('file.notFound', configPath);
+    if (!userConfig)
+      throw SourceError.get('file.notFound', configPath);
 
-  // Сливаем слои: defaultConfig <- rootConfig <- localConfig
+  }
+  else {
 
-  const userConfig = rootConfig && localConfig
-    ? deepMerge(rootConfig, localConfig)
-    : (localConfig ?? rootConfig);
+    // Стандартный mirta.config.json: каскадный мерж rootDir <- cwd
+    const [rootConfig, localConfig] = await Promise.all([
+      isMonorepoPackage ? readConfigAsync(rootDir, DEFAULT_CONFIG_FILE) : undefined,
+      readConfigAsync(cwd, DEFAULT_CONFIG_FILE),
+    ]);
+
+    userConfig = rootConfig && localConfig
+      ? deepMerge(rootConfig, localConfig)
+      : (localConfig ?? rootConfig);
+
+  }
 
   return {
-    config: deepMerge(defaultConfig, userConfig),
+    config: deepMerge(structuredClone(defaultConfig), userConfig),
     userConfig,
   };
 
