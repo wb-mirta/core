@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { deepMerge } from '@mirta/basics/object';
 
 import { readConfigAsync } from '#config';
@@ -6,55 +7,97 @@ import type { MirtaConfig } from '#types';
 import { SourceError } from '#errors/source-error';
 
 import defaultConfig from './default';
+import { resolveMonorepoContextAsync } from '@mirta/workspace';
+
+/**
+ * Опции разрешения конфигурации.
+ * @since 0.5.5
+ **/
+export interface ResolveConfigOptions {
+
+  /** Корневая директория монорепозитория (если уже определена вызывающей стороной). */
+  rootDir?: string;
+
+  /** Явный путь к конфигурационному файлу. */
+  configPath?: string;
+
+}
 
 /**
  * Результат разрешения конфигурации.
- *
  * @since 0.5.5
  *
  **/
 export interface ResolvedConfig {
 
   /**
-   * Итоговая конфигурация после слияния конфигурации по умолчанию и пользовательской.
-   *
+   * Итоговая конфигурация после слияния конфигурации
+   * по умолчанию и пользовательской.
    **/
   config: MirtaConfig;
 
   /**
-   * Пользовательская конфигурация, прочитанная из файла.
-   * Может быть `undefined`, если файл не найден или не указан.
-   *
+   * Объединённая пользовательская конфигурация (корневая и локальная).
+   * Может быть `undefined`, если ни один конфигурационный файл не найден.
    **/
   userConfig?: MirtaConfig;
 
 }
 
 /**
- * Асинхронно разрешает итоговую конфигурацию для проекта.
+ * Асинхронно разрешает итоговую конфигурацию для проекта с учётом монорепозитория.
  *
- * 1. Читает пользовательский конфиг из указанного пути или из `mirta.config.json` по умолчанию.
- * 2. Если путь указан явно, но файл не найден — выбрасывает ошибку.
- * 3. Сливает пользовательскую конфигурацию с конфигурацией по умолчанию (глубокое слияние).
- *
- * @param rootDir - Корневая директория проекта.
- * @param path - Путь к пользовательскому конфигурационному файлу (опционально).
+ * @param cwd - Рабочая директория целевого проекта или пакета.
+ * @param options - Дополнительные параметры разрешения (`rootDir`, `configPath`).
  * @returns Объект `ResolvedConfig` с итоговой и пользовательской конфигурацией.
- * @throws {SourceError} Если файл не найден при явном указании пути.
+ * @throws {SourceError} Если файл не найден при явном указании `options.configPath`.
+ *
+ * @since 0.5.5
  *
  **/
 export async function resolveConfigAsync(
-  rootDir: string,
-  path?: string
+  cwd: string,
+  options: ResolveConfigOptions = {}
 ): Promise<ResolvedConfig> {
 
-  const userConfig = await readConfigAsync(rootDir, path ?? DEFAULT_CONFIG_FILE);
+  const {
+    configPath,
+    rootDir = (await resolveMonorepoContextAsync(cwd)).rootDir,
+  } = options;
 
-  if (!userConfig && path)
-    throw SourceError.get('file.notFound', path);
+  const isMonorepoPackage = resolve(rootDir) !== resolve(cwd);
+
+  let userConfig: MirtaConfig | undefined;
+
+  if (configPath !== undefined) {
+
+    if (!configPath.trim())
+      throw SourceError.get('file.notFound', configPath);
+
+    // Явный --config <path>: приоритет cwd -> rootDir, без подмешивания mirta.config.json
+    userConfig = await readConfigAsync(cwd, configPath, rootDir)
+      ?? (isMonorepoPackage ? await readConfigAsync(rootDir, configPath) : undefined);
+
+    if (!userConfig)
+      throw SourceError.get('file.notFound', configPath);
+
+  }
+  else {
+
+    // Стандартный mirta.config.json: каскадный мерж rootDir <- cwd
+    const [rootConfig, localConfig] = await Promise.all([
+      isMonorepoPackage ? readConfigAsync(rootDir, DEFAULT_CONFIG_FILE) : undefined,
+      readConfigAsync(cwd, DEFAULT_CONFIG_FILE, rootDir),
+    ]);
+
+    userConfig = rootConfig && localConfig
+      ? deepMerge(rootConfig, localConfig)
+      : (localConfig ?? rootConfig);
+
+  }
 
   return {
-    config: deepMerge(defaultConfig, userConfig),
+    config: deepMerge(structuredClone(defaultConfig), userConfig),
     userConfig,
   };
 

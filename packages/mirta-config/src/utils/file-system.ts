@@ -1,5 +1,5 @@
 import { access } from 'node:fs/promises';
-import { resolve, sep, relative } from 'node:path';
+import { isAbsolute, resolve, sep, relative } from 'node:path';
 import { toPosix } from '@mirta/package';
 import { SourceError } from '#errors/source-error';
 
@@ -40,24 +40,38 @@ export async function isExistsAsync(path: string): Promise<boolean> {
  * Проверяет, что итоговый путь не выходит за пределы `rootDir` (защита от `../../../` атак).
  * Возвращает путь в POSIX-формате (с `/`), независимо от ОС.
  *
- * @param rootDir - Корневая директория, внутри которой должно происходить разрешение.
+ * @param baseDir - Базовая директория, относительно которой разрешается `targetPath`.
  * @param targetPath - Целевой путь (может быть относительным или абсолютным).
- * @returns Относительный путь от `rootDir` в формате POSIX.
- * @throws {SourceError} Если результирующий путь находится вне `rootDir`.
+ * @param rootDir - Корневая директория, ограничивающая допустимую область путей. По умолчанию равна `baseDir`.
+ * @returns Относительный путь от `baseDir` в формате POSIX.
+ * @throws {SourceError} Если результирующий путь находится за пределами `rootDir` (`path.outsideRoot`).
  *
  * @since 0.5.5
- *
  **/
-export function resolveSubpath(rootDir: string, targetPath: string) {
+export function resolveSubpath(
+  baseDir: string,
+  targetPath: string,
+  rootDir = baseDir
+) {
 
+  const normalizedTarget = toPosix(targetPath);
+
+  const resolvedBase = resolve(baseDir);
   const resolvedRoot = resolve(rootDir);
-  const resolvedTarget = resolve(resolvedRoot, targetPath);
+  const resolvedTarget = resolve(resolvedBase, normalizedTarget);
 
-  const relativePath = relative(resolvedRoot, resolvedTarget);
+  const relativeFromRoot = relative(resolvedRoot, resolvedTarget);
 
-  if (relativePath.startsWith('..') || relativePath.includes(`${sep}..`))
+  if (
+    isAbsolute(relativeFromRoot)
+    || relativeFromRoot === '..'
+    || relativeFromRoot.startsWith(`..${sep}`)
+  ) {
+
     throw SourceError.get('path.outsideRoot', targetPath);
 
-  return toPosix(relativePath);
+  }
+
+  return toPosix(relative(resolvedBase, resolvedTarget));
 
 }

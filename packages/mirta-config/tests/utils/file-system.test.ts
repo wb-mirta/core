@@ -2,10 +2,6 @@ vi.mock('node:fs/promises', () => ({
   access: vi.fn(),
 }));
 
-vi.mock('node:os', () => ({
-  homedir: vi.fn(() => '/mocked/home'),
-}));
-
 vi.mock('@mirta/package', async (importOriginal) => {
 
   const actual = await importOriginal<typeof import('@mirta/package')>();
@@ -129,6 +125,29 @@ describe('resolveSubpath', () => {
     const result = resolveSubpath('/project', 'src\\components\\Button');
 
     expect(result).toBe('src/components/Button');
+
+  });
+
+  it('should resolve parent-relative path within outer rootDir boundary', () => {
+
+    const result = resolveSubpath('/workspace/projects/app', '../../config/prod.json', '/workspace');
+
+    expect(result).toBe('../../config/prod.json');
+
+  });
+
+  it('should resolve absolute path within outer rootDir boundary', () => {
+
+    const result = resolveSubpath('/workspace/projects/app', '/workspace/config/prod.json', '/workspace');
+
+    expect(result).toBe('../../config/prod.json');
+
+  });
+
+  it('should throw when path escapes outer rootDir boundary', () => {
+
+    expect(() => resolveSubpath('/workspace/projects/app', '../../../etc/passwd', '/workspace'))
+      .toThrow('path.outsideRoot');
 
   });
 

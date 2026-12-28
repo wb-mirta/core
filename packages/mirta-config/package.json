@@ -38,6 +38,7 @@
   "dependencies": {
     "@mirta/basics": "workspace:*",
     "@mirta/package": "workspace:*",
+    "@mirta/workspace": "workspace:*",
     "jsonc-parser": "^3.3.1"
   },
   "engines": {

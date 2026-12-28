@@ -85,7 +85,13 @@ export async function runAsync(args: StagedArgs): Promise<void> {
   }
 
   // === 7. Загружаем конфиг ===
-  const { config: mirtaConfig } = await resolveConfigAsync(process.cwd(), argv.config);
+
+  const cwd = process.cwd();
+
+  const { config: mirtaConfig } = await resolveConfigAsync(cwd, {
+    rootDir: cwd,
+    configPath: argv.config,
+  });
 
   // === 8. Выполнение релиза ===
 
