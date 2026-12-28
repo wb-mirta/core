@@ -67,12 +67,17 @@ export async function resolveConfigAsync(
 
   const isMonorepoPackage = resolve(rootDir) !== resolve(cwd);
 
-  const [rootConfig, localConfig] = await Promise.all([
+  const [rootConfig, cwdLocalConfig] = await Promise.all([
     isMonorepoPackage
       ? readConfigAsync(rootDir, DEFAULT_CONFIG_FILE)
       : undefined,
     readConfigAsync(cwd, configPath ?? DEFAULT_CONFIG_FILE),
   ]);
+
+  let localConfig = cwdLocalConfig;
+
+  if (!localConfig && configPath && isMonorepoPackage)
+    localConfig = await readConfigAsync(rootDir, configPath);
 
   if (!localConfig && configPath)
     throw SourceError.get('file.notFound', configPath);
