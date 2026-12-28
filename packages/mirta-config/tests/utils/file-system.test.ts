@@ -2,10 +2,6 @@ vi.mock('node:fs/promises', () => ({
   access: vi.fn(),
 }));
 
-vi.mock('node:os', () => ({
-  homedir: vi.fn(() => '/mocked/home'),
-}));
-
 vi.mock('@mirta/package', async (importOriginal) => {
 
   const actual = await importOriginal<typeof import('@mirta/package')>();

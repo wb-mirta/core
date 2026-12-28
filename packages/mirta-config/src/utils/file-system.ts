@@ -1,5 +1,5 @@
 import { access } from 'node:fs/promises';
-import { resolve, sep, relative } from 'node:path';
+import { isAbsolute, resolve, sep, relative } from 'node:path';
 import { toPosix } from '@mirta/package';
 import { SourceError } from '#errors/source-error';
 
@@ -37,7 +37,7 @@ export async function isExistsAsync(path: string): Promise<boolean> {
 /**
  * Разрешает относительный путь внутри заданной корневой директории.
  *
- * Проверяет, что итоговый путь не выходит за пределы `baseDir` (защита от `../../../` атак).
+ * Проверяет, что итоговый путь не выходит за пределы `rootDir` (защита от `../../../` атак).
  * Возвращает путь в POSIX-формате (с `/`), независимо от ОС.
  *
  * @param baseDir - Базовая директория, относительно которой разрешается `targetPath`.
@@ -54,14 +54,23 @@ export function resolveSubpath(
   rootDir = baseDir
 ) {
 
-  const resolvedRoot = resolve(rootDir);
+  const normalizedTarget = toPosix(targetPath);
+
   const resolvedBase = resolve(baseDir);
-  const resolvedTarget = resolve(resolvedBase, targetPath);
+  const resolvedRoot = resolve(rootDir);
+  const resolvedTarget = resolve(resolvedBase, normalizedTarget);
 
   const relativeFromRoot = relative(resolvedRoot, resolvedTarget);
 
-  if (relativeFromRoot.startsWith('..') || relativeFromRoot.includes(`${sep}..`))
+  if (
+    isAbsolute(relativeFromRoot)
+    || relativeFromRoot === '..'
+    || relativeFromRoot.startsWith(`..${sep}`)
+  ) {
+
     throw SourceError.get('path.outsideRoot', targetPath);
+
+  }
 
   return toPosix(relative(resolvedBase, resolvedTarget));
 
