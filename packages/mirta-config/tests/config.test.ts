@@ -1,19 +1,10 @@
+import { resolve } from 'node:path';
 import { SourceError } from '#errors/source-error';
 
 vi.mock('node:fs/promises', () => ({
   readFile: vi.fn(),
   access: vi.fn(),
 }));
-
-vi.mock('node:path', async () => {
-
-  const actual = await vi.importActual<typeof import('node:path')>('node:path');
-  return {
-    ...actual,
-    resolve: vi.fn((...paths: string[]) => paths.join('/')),
-  };
-
-});
 
 const fsPromises = await import('node:fs/promises');
 const mockReadFile = vi.mocked(fsPromises.readFile);
@@ -179,7 +170,7 @@ describe('readConfigAsync', () => {
 
     await expect(readConfigAsync('/project', 'mirta.config.json'))
       .rejects
-      .toThrow(SourceError.get('file.accessDenied', '/project/mirta.config.json'));
+      .toThrow(SourceError.get('file.accessDenied', resolve('/project', 'mirta.config.json')));
 
   });
 
@@ -192,7 +183,7 @@ describe('readConfigAsync', () => {
       .rejects
       .toThrow(SourceError.get(
         'file.failedToRead',
-        '/project/mirta.config.json',
+        resolve('/project', 'mirta.config.json'),
         'Disk error'
       ));
 
@@ -220,7 +211,7 @@ describe('readConfigAsync', () => {
 
     await readConfigAsync('/project', 'config/mirta.json');
 
-    expect(mockReadFile).toHaveBeenCalledWith('/project/config/mirta.json', 'utf-8');
+    expect(mockReadFile).toHaveBeenCalledWith(resolve('/project', 'config/mirta.json'), 'utf-8');
 
   });
 
@@ -232,7 +223,7 @@ describe('readConfigAsync', () => {
     await readConfigAsync('/workspace/projects/app', '/workspace/config/prod.json', '/workspace');
 
     expect(mockReadFile).toHaveBeenCalledWith(
-      expect.stringContaining('config/prod.json'),
+      resolve('/workspace/config/prod.json'),
       'utf-8'
     );
 

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path/posix';
+import { resolve } from 'node:path';
 import jsonc from 'jsonc-parser';
 
 import { SourceError } from '#errors/source-error';
@@ -123,7 +123,7 @@ export async function readConfigAsync(
   rootDir = baseDir
 ): Promise<MirtaConfig | undefined> {
 
-  const resolvedConfigPath = join(
+  const resolvedConfigPath = resolve(
     baseDir,
     resolveSubpath(baseDir, configPath, rootDir)
   );
