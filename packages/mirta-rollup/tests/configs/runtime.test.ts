@@ -37,6 +37,23 @@ vi.mock('@mirta/env-loader', () => ({
   loadEnvReplacements: vi.fn(() => ({})),
 }));
 
+vi.mock('@mirta/config', async (importOriginal) => {
+
+  const actual = await importOriginal<typeof import('@mirta/config')>();
+
+  return {
+    ...actual,
+    resolveConfigAsync: vi.fn(() => ({
+      config: {
+        build: {
+          target: TARGET_WB20,
+        },
+      },
+    })),
+  };
+
+});
+
 vi.mock('#plugins/del', () => ({
   default: vi.fn(() => ({ name: 'del' })),
 }));
@@ -54,6 +71,7 @@ import ts from '@rollup/plugin-typescript';
 import replace from '@rollup/plugin-replace';
 import { babel } from '@rollup/plugin-babel';
 import { loadEnvReplacements } from '@mirta/env-loader';
+import { TARGET_WB20, TARGET_WB30, resolveConfigAsync } from '@mirta/config';
 import { resolveMonorepoContextAsync } from '@mirta/workspace';
 import del from '#plugins/del';
 import wbRulesImports from '#plugins/wb-rules-imports';
@@ -405,6 +423,68 @@ describe('defineRuntimeConfig', () => {
         rootDir: mockRootDir,
       });
 
+    });
+
+  });
+
+  describe('build target configuration', () => {
+
+    beforeEach(() => {
+
+      vi.mocked(fs.access).mockResolvedValue(undefined);
+
+    });
+
+    it('should pass cwd and rootDir to resolveConfigAsync', async () => {
+
+      await defineRuntimeConfig({ cwd: mockCwd });
+
+      expect(resolveConfigAsync).toHaveBeenCalledWith(mockCwd, {
+        rootDir: mockRootDir,
+      });
+
+    });
+
+    it('should configure dist/wb30 and exclude babel plugin when build.target is wb30', async () => {
+
+      vi.mocked(resolveConfigAsync).mockResolvedValueOnce({
+        config: {
+          build: {
+            target: TARGET_WB30,
+          },
+        },
+      });
+
+      const config = await defineRuntimeConfig({ cwd: mockCwd });
+      const outDir = `dist/${TARGET_WB30}`;
+
+      expect(babel).not.toHaveBeenCalled();
+
+      expect(del).toHaveBeenNthCalledWith(1, {
+        targets: outDir,
+      });
+      expect(del).toHaveBeenNthCalledWith(2, {
+        targets: `${outDir}/_virtual`,
+        hook: 'closeBundle',
+      });
+
+      expect(ts).toHaveBeenCalledWith(expect.objectContaining({ outDir }));
+      expect(config.output).toMatchObject({ dir: outDir });
+
+    });
+
+  });
+
+  it('should pass configPath to resolveConfigAsync when provided', async () => {
+
+    await defineRuntimeConfig({
+      cwd: mockCwd,
+      configPath: 'config/wb30.json',
+    });
+
+    expect(resolveConfigAsync).toHaveBeenCalledWith(mockCwd, {
+      rootDir: mockRootDir,
+      configPath: 'config/wb30.json',
     });
 
   });

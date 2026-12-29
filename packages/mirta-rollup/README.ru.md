@@ -33,17 +33,36 @@ pnpm add -D @mirta/rollup
 
 # Сборка без rollup.config.mjs
 rollup -c node:@mirta/rollup/config
+
+# Сборка с указанием альтернативного файла конфигурации Mirta
+rollup -c node:@mirta/rollup/config --config-mirta config/wb30.json
 ```
 #### Особенности
 
 - Вход: `src/wb-rules/*.[jt]s`;
 - Формат: `cjs`;
-- Совместимость: Babel + `@mirta/polyfills`;
+- Целевые среды выполнения (`build.target` в `mirta.config.json`):
+  - **`wb20` (по умолчанию)** — сборка в `dist/es5` с транспиляцией Babel + `@mirta/polyfills` для классического движка Duktape (ES5);
+  - **`wb30`** — сборка в `dist/wb30` напрямую из TypeScript без транспиляции Babel для движка QuickJS (`wb-rules 3.0`, ES2026+).
 - Автоматическая адаптация `require()` через внутренний плагин `wb-rules-imports`;
 - Переменные окружения:
   - загружаются из `.env*` файлов;
   - фильтруются по префиксам: `MIRTA_`, `APP_`;
-- Поддержка монорепозиториев: использует `@mirta/workspace` для корректного разрешения зависимостей.
+- Поддержка монорепозиториев: использует `@mirta/workspace` и `@mirta/config` для разрешения конфигурации.
+
+#### Настройка сборки под `wb-rules 3.0` (`wb30`)
+
+Чтобы переключить сборку на движок QuickJS, укажите `"target": "wb30"` в `mirta.config.json`:
+
+```jsonc
+{
+  "build": {
+    "target": "wb30"
+  }
+}
+```
+
+> **Важно:** Режим `wb30` отключает Babel, но не переопределяет настройки компилятора TypeScript. Убедитесь, что в вашем `tsconfig.json` (или `tsconfig.build.json`) унаследован `@mirta/tsconfig` или явно задан современный `compilerOptions.target` (например, `"ESNext"`), иначе TypeScript сам понизит синтаксис (`async`/`await`, стрелочные функции) до ES5.
 
 ✅ Автоматически добавляется в проекты, сгенерированные через `create-mirta`, как `devDependency` — используется для их сборки.
 

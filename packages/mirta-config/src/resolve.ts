@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { deepMerge } from '@mirta/basics/object';
 
 import { readConfigAsync } from '#config';
-import { DEFAULT_CONFIG_FILE } from '#constants';
+import { DEFAULT_CONFIG_FILE, TARGET_WB30 } from '#constants';
 import type { MirtaConfig } from '#types';
 import { SourceError } from '#errors/source-error';
 
@@ -18,7 +18,7 @@ export interface ResolveConfigOptions {
   /** Корневая директория монорепозитория (если уже определена вызывающей стороной). */
   rootDir?: string;
 
-  /** Явный путь к конфигурационному файлу. */
+  /** Явный путь к файлу конфигурации фреймворка внутри репозитория. */
   configPath?: string;
 
 }
@@ -96,8 +96,21 @@ export async function resolveConfigAsync(
 
   }
 
+  const config = deepMerge(structuredClone(defaultConfig), userConfig);
+  const defaultProfile = config.deploy?.profiles?.default;
+
+  if (
+    config.build?.target === TARGET_WB30
+    && defaultProfile
+    && !userConfig?.deploy?.profiles?.default?.mappings
+  ) {
+
+    defaultProfile.mappings = [TARGET_WB30];
+
+  }
+
   return {
-    config: deepMerge(structuredClone(defaultConfig), userConfig),
+    config,
     userConfig,
   };
 

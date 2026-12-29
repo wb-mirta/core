@@ -11,7 +11,6 @@ import { definePackageConfig } from '#configs/package';
  * @returns Результат выполнения функции `definePackageConfig`
  *
  * @since 0.4.0
- *
  **/
 export default function resolveConfig(args: Record<string, unknown>) {
 
