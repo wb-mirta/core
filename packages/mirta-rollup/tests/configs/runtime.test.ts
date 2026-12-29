@@ -475,4 +475,18 @@ describe('defineRuntimeConfig', () => {
 
   });
 
+  it('should pass configPath to resolveConfigAsync when provided', async () => {
+
+    await defineRuntimeConfig({
+      cwd: mockCwd,
+      configPath: 'config/wb30.json',
+    });
+
+    expect(resolveConfigAsync).toHaveBeenCalledWith(mockCwd, {
+      rootDir: mockRootDir,
+      configPath: 'config/wb30.json',
+    });
+
+  });
+
 });

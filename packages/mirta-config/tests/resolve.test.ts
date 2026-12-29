@@ -299,7 +299,7 @@ describe('resolveConfigAsync', () => {
       if (dir === packageDir) {
 
         return {
-          build: { target: 'wb30' },
+          build: { target: TARGET_WB30 },
           deploy: {
             profiles: {
               prod: {
@@ -317,7 +317,28 @@ describe('resolveConfigAsync', () => {
 
     const result = await resolveConfigAsync(packageDir);
 
-    expect(result.config.deploy?.profiles?.default?.mappings).toEqual(['wb30']);
+    expect(result.config.deploy?.profiles?.default?.mappings).toEqual([TARGET_WB30]);
+
+  });
+
+  it('switches default deploy profile mappings to wb30 when explicit configPath sets target wb30', async () => {
+
+    mocks.readConfigAsync.mockImplementation((dir: string, file: string) => {
+
+      if (dir === packageDir && file === 'config/wb30.json')
+        return { build: { target: TARGET_WB30 } };
+
+      return undefined;
+
+    });
+
+    const result = await resolveConfigAsync(packageDir, {
+      rootDir: workspaceRoot,
+      configPath: 'config/wb30.json',
+    });
+
+    expect(result.config.build?.target).toBe(TARGET_WB30);
+    expect(result.config.deploy?.profiles?.default?.mappings).toEqual([TARGET_WB30]);
 
   });
 
