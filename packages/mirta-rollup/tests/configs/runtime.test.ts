@@ -39,7 +39,7 @@ vi.mock('@mirta/env-loader', () => ({
 
 vi.mock('@mirta/config', async (importOriginal) => {
 
-  const actual = await importOriginal<typeof import('@mirta/package')>();
+  const actual = await importOriginal<typeof import('@mirta/config')>();
 
   return {
     ...actual,
