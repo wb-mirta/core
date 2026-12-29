@@ -6,6 +6,7 @@ import resolve from '@rollup/plugin-node-resolve';
 import ts from '@rollup/plugin-typescript';
 import replace from '@rollup/plugin-replace';
 import { babel } from '@rollup/plugin-babel';
+import { resolveConfigAsync } from '@mirta/config';
 import { loadEnvReplacements, type EnvLoaderOptions } from '@mirta/env-loader';
 import { resolveMonorepoContextAsync } from '@mirta/workspace';
 
@@ -22,11 +23,10 @@ import {
 } from '#utils/monorepo';
 
 import { getEntryPath } from '#utils/entry-path';
+import { TARGET_WB30 } from '@mirta/config';
 
 const mode = process.env.NODE_ENV ?? 'development';
 const isProduction = mode === 'production';
-
-const outDir = 'dist/es5';
 
 const tsConfigFile = 'tsconfig.json';
 const tsConfigBuildFile = 'tsconfig.build.json';
@@ -104,9 +104,9 @@ async function resolveTsConfigAsync(
  * Собирает Rollup-конфигурацию для сборки runtime-кода проекта с учётом монорепозитория и подстановки переменных окружения.
  *
  * @param options - Параметры: `cwd` — рабочая директория проекта; `external` — список внешних зависимостей; `envLoader` — опции загрузчика окружения; `plugins` — дополнительные Rollup-плагины
- * @returns Сконфигурированный объект RollupOptions, готовый для сборки в каталог `dist/es5`
+ * @returns Сконфигурированный объект RollupOptions, готовый для сборки в каталог dist/es5 или dist/wb30
  * @since 0.3.0
- */
+ **/
 export async function defineRuntimeConfig(
   options: RuntimeConfigOptions = {}
 ): Promise<RollupOptions> {
@@ -120,6 +120,13 @@ export async function defineRuntimeConfig(
   } = options;
 
   const monorepoContext = await resolveMonorepoContextAsync(cwd);
+
+  const { config } = await resolveConfigAsync(cwd, {
+    rootDir: monorepoContext.rootDir,
+  });
+
+  const isWb30 = config.build?.target === TARGET_WB30;
+  const outDir = isWb30 ? `dist/${TARGET_WB30}` : 'dist/es5';
 
   const tsconfig = options.tsconfig
     ? nodePath.resolve(cwd, options.tsconfig)
@@ -148,27 +155,31 @@ export async function defineRuntimeConfig(
       alwaysStrict: false,
     }),
 
-    // Транспиляция Babel
-    babel({
-      babelHelpers: 'bundled',
-      extensions: ['.ts', '.js', '.mjs'],
-      generatorOpts: {
-        jsescOption: {
-          minimal: true,
-        },
-      },
-      presets: [
-        ['@babel/preset-env', {
-          exclude: [
-            '@babel/transform-typeof-symbol',
-          ],
-        }],
-      ],
-      plugins: [
-        '@babel/transform-spread',
-        'array-includes',
-      ],
-    }),
+    ...(!isWb30
+      ? [
+          // Транспиляция Babel
+          babel({
+            babelHelpers: 'bundled',
+            extensions: ['.ts', '.js', '.mjs'],
+            generatorOpts: {
+              jsescOption: {
+                minimal: true,
+              },
+            },
+            presets: [
+              ['@babel/preset-env', {
+                exclude: [
+                  '@babel/transform-typeof-symbol',
+                ],
+              }],
+            ],
+            plugins: [
+              '@babel/transform-spread',
+              'array-includes',
+            ],
+          }),
+        ]
+      : []),
 
     // Обработка импортов для wb-rules
     wbRulesImports(),

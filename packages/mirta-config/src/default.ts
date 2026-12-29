@@ -1,5 +1,10 @@
 import { defineConfig } from '#config';
-import { DEFAULT_SSH_HOSTNAME, DEFAULT_SSH_USERNAME } from '#constants';
+import {
+  DEFAULT_SSH_HOSTNAME,
+  DEFAULT_SSH_USERNAME,
+  TARGET_WB20,
+  TARGET_WB30
+} from '#constants';
 import type { DeployFrom, DeployTo } from '#types';
 
 /**
@@ -20,7 +25,7 @@ export default defineConfig({
   },
 
   build: {
-    target: 'wb20',
+    target: TARGET_WB20,
   },
 
   deploy: {
@@ -48,6 +53,21 @@ export default defineConfig({
 
           cleanup: true,
           protect: ['alarms.conf'],
+        },
+      ],
+      [TARGET_WB30]: [
+        {
+          from: `dist/${TARGET_WB30}/wb-rules-modules/` as DeployFrom,
+          to: '/mnt/data/etc/wb-rules-modules/' as DeployTo,
+          cleanup: true,
+        },
+        {
+          from: `dist/${TARGET_WB30}/wb-rules/` as DeployFrom,
+          to: '/mnt/data/etc/wb-rules/' as DeployTo,
+          cleanup: true,
+          protect: [
+            'alarms.conf',
+          ],
         },
       ],
     },

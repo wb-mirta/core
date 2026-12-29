@@ -57,6 +57,7 @@
     "@babel/plugin-transform-spread": "^7.28.6",
     "@dotenvx/dotenvx": "^1.75.1",
     "@mirta/basics": "workspace:*",
+    "@mirta/config": "workspace:*",
     "@mirta/env-loader": "workspace:*",
     "@mirta/package": "workspace:*",
     "@mirta/workspace": "workspace:*",

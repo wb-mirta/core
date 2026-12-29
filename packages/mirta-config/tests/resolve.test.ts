@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_CONFIG_FILE } from '#constants';
+import { DEFAULT_CONFIG_FILE, TARGET_WB20, TARGET_WB30 } from '#constants';
 import { SourceError } from '#errors/source-error';
 import defaultConfig from '#default';
 import { resolveConfigAsync } from '#resolve';
@@ -75,7 +75,7 @@ describe('resolveConfigAsync', () => {
             shared: 'ssh://root@192.168.1.20',
           },
           build: {
-            target: 'wb20',
+            target: TARGET_WB20,
           },
           deploy: {
             profiles: {
@@ -95,12 +95,12 @@ describe('resolveConfigAsync', () => {
             default: 'ssh://root@192.168.1.50',
           },
           build: {
-            target: 'wb30',
+            target: TARGET_WB30,
           },
           deploy: {
             profiles: {
               default: {
-                mappings: ['wb-rules-wb30'],
+                mappings: [TARGET_WB30],
               },
             },
           },
@@ -124,21 +124,21 @@ describe('resolveConfigAsync', () => {
         shared: 'ssh://root@192.168.1.20',
       },
       build: {
-        target: 'wb30',
+        target: TARGET_WB30,
       },
       deploy: {
         profiles: {
           default: {
-            mappings: ['wb-rules-wb30'],
+            mappings: [TARGET_WB30],
           },
         },
       },
     });
 
-    expect(result.config.build?.target).toBe('wb30');
+    expect(result.config.build?.target).toBe(TARGET_WB30);
     expect(result.config.connections?.default).toBe('ssh://root@192.168.1.50');
     expect(result.config.connections?.shared).toBe('ssh://root@192.168.1.20');
-    expect(result.config.deploy?.profiles?.default.mappings).toEqual(['wb-rules-wb30']);
+    expect(result.config.deploy?.profiles?.default.mappings).toEqual([TARGET_WB30]);
 
   });
 
@@ -149,7 +149,7 @@ describe('resolveConfigAsync', () => {
     mocks.readConfigAsync.mockImplementation((dir: string) => {
 
       if (dir === workspaceRoot)
-        return { build: { target: 'wb30' } };
+        return { build: { target: TARGET_WB30 } };
 
       return undefined;
 
@@ -157,8 +157,8 @@ describe('resolveConfigAsync', () => {
 
     const result = await resolveConfigAsync(packageDir);
 
-    expect(result.userConfig).toEqual({ build: { target: 'wb30' } });
-    expect(result.config.build?.target).toBe('wb30');
+    expect(result.userConfig).toEqual({ build: { target: TARGET_WB30 } });
+    expect(result.config.build?.target).toBe(TARGET_WB30);
 
   });
 
@@ -181,10 +181,10 @@ describe('resolveConfigAsync', () => {
         return { connections: { shared: 'ssh://root@10.0.0.1' } };
 
       if (dir === workspaceRoot && file === 'config/prod.json')
-        return { connections: { prod: 'ssh://root@10.0.0.2' }, build: { target: 'wb20' } };
+        return { connections: { prod: 'ssh://root@10.0.0.2' }, build: { target: TARGET_WB20 } };
 
       if (dir === packageDir && file === 'config/prod.json')
-        return { build: { target: 'wb30' } };
+        return { build: { target: TARGET_WB30 } };
 
       return undefined;
 
@@ -198,7 +198,7 @@ describe('resolveConfigAsync', () => {
     // Читается только packageDir/config/prod.json с границей workspaceRoot
     expect(mocks.readConfigAsync).toHaveBeenCalledTimes(1);
     expect(mocks.readConfigAsync).toHaveBeenCalledWith(packageDir, 'config/prod.json', workspaceRoot);
-    expect(result.userConfig).toEqual({ build: { target: 'wb30' } });
+    expect(result.userConfig).toEqual({ build: { target: TARGET_WB30 } });
     expect(result.config.connections).toEqual(defaultConfig.connections);
 
   });
@@ -236,6 +236,57 @@ describe('resolveConfigAsync', () => {
     ).rejects.toThrow(SourceError);
 
     expect(mocks.readConfigAsync).not.toHaveBeenCalled();
+
+  });
+
+  it('switches default deploy profile mappings to wb30 when build.target is wb30', async () => {
+
+    mocks.resolveMonorepoContextAsync.mockResolvedValue({ rootDir: workspaceRoot });
+
+    mocks.readConfigAsync.mockImplementation((dir: string) => {
+
+      if (dir === workspaceRoot)
+        return { build: { target: TARGET_WB30 } };
+
+      return undefined;
+
+    });
+
+    const result = await resolveConfigAsync(packageDir);
+
+    expect(result.config.build?.target).toBe(TARGET_WB30);
+    expect(result.config.deploy?.profiles?.default.mappings).toEqual([TARGET_WB30]);
+
+  });
+
+  it('preserves explicit default profile mappings when build.target is wb30', async () => {
+
+    mocks.resolveMonorepoContextAsync.mockResolvedValue({ rootDir: workspaceRoot });
+
+    mocks.readConfigAsync.mockImplementation((dir: string) => {
+
+      if (dir === packageDir) {
+
+        return {
+          build: { target: TARGET_WB30 },
+          deploy: {
+            profiles: {
+              default: {
+                mappings: ['custom-mapping'],
+              },
+            },
+          },
+        };
+
+      }
+
+      return undefined;
+
+    });
+
+    const result = await resolveConfigAsync(packageDir);
+
+    expect(result.config.deploy?.profiles?.default.mappings).toEqual(['custom-mapping']);
 
   });
 

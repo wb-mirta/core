@@ -33,3 +33,15 @@ export const DEFAULT_SSH_HOSTNAME = '192.168.42.1';
  * @since 0.5.5
  **/
 export const DEFAULT_SSH_PORT = 22;
+
+/**
+ * Целевой уровень совместимости для классического движка `wb-rules` 2.0 (Duktape / ES5).
+ * @since 0.5.5
+ **/
+export const TARGET_WB20 = 'wb20';
+
+/**
+ * Целевой уровень совместимости для движка `wb-rules` 3.0 (QuickJS / ES2026+).
+ * @since 0.5.5
+ **/
+export const TARGET_WB30 = 'wb30';

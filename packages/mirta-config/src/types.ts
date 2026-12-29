@@ -1,3 +1,5 @@
+import { TARGET_WB20, TARGET_WB30 } from '#constants';
+
 /**
  * Исходный путь для синхронизации (относительно корня проекта).
  * Отличается от обычной строки для типобезопасности.
@@ -145,7 +147,7 @@ export interface ProjectConfig {
  * @since 0.5.5
  *
  **/
-export type BuildTarget = 'wb20' | 'wb30';
+export type BuildTarget = typeof TARGET_WB20 | typeof TARGET_WB30;
 
 /**
  * Конфигурация сборки проекта.
