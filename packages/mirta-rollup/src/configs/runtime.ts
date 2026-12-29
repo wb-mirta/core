@@ -40,6 +40,9 @@ export interface RuntimeConfigOptions {
   /** Корневая директория проекта. */
   cwd?: string;
 
+  /** Явный путь к файлу конфигурации фреймворка внутри репозитория. */
+  configPath?: string;
+
   /**
    * Имя файла `tsconfig.json` для плагина TypeScript.
    *
@@ -103,7 +106,7 @@ async function resolveTsConfigAsync(
 /**
  * Собирает Rollup-конфигурацию для сборки runtime-кода проекта с учётом монорепозитория и подстановки переменных окружения.
  *
- * @param options - Параметры: `cwd` — рабочая директория проекта; `external` — список внешних зависимостей; `envLoader` — опции загрузчика окружения; `plugins` — дополнительные Rollup-плагины
+ * @param options - Параметры конфигурации.
  * @returns Сконфигурированный объект RollupOptions, готовый для сборки в каталог dist/es5 или dist/wb30
  * @since 0.3.0
  **/
@@ -123,6 +126,7 @@ export async function defineRuntimeConfig(
 
   const { config } = await resolveConfigAsync(cwd, {
     rootDir: monorepoContext.rootDir,
+    configPath: options.configPath,
   });
 
   const isWb30 = config.build?.target === TARGET_WB30;

@@ -447,7 +447,7 @@ describe('defineRuntimeConfig', () => {
 
     it('should configure dist/wb30 and exclude babel plugin when build.target is wb30', async () => {
 
-      vi.mocked(resolveConfigAsync).mockResolvedValue({
+      vi.mocked(resolveConfigAsync).mockResolvedValueOnce({
         config: {
           build: {
             target: TARGET_WB30,

@@ -18,7 +18,7 @@ export interface ResolveConfigOptions {
   /** Корневая директория монорепозитория (если уже определена вызывающей стороной). */
   rootDir?: string;
 
-  /** Явный путь к конфигурационному файлу. */
+  /** Явный путь к файлу конфигурации фреймворка внутри репозитория. */
   configPath?: string;
 
 }
@@ -102,7 +102,7 @@ export async function resolveConfigAsync(
   if (
     config.build?.target === TARGET_WB30
     && defaultProfile
-    && !userConfig?.deploy?.profiles?.default.mappings
+    && !userConfig?.deploy?.profiles?.default?.mappings
   ) {
 
     defaultProfile.mappings = [TARGET_WB30];

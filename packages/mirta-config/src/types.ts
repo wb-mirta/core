@@ -116,7 +116,7 @@ export interface DeployConfig {
    * Профили деплоя — предустановленные конфигурации для разных окружений.
    *
    **/
-  profiles?: Record<string, DeployProfile>;
+  profiles?: Record<string, DeployProfile | undefined>;
 
 }
 
