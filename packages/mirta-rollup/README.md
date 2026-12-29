@@ -62,7 +62,7 @@ To target the QuickJS runtime, set `"target": "wb30"` in your `mirta.config.json
 }
 ```
 
-> **Important:** The `wb30` target disables Babel, but does not override your TypeScript compiler settings. Make sure your `tsconfig.json` (or `tsconfig.build.json`) extends `@mirta/tsconfig` or specifies a modern `compilerOptions.target` (such as `"ESNext"` or `"ES2026"`), otherwise TypeScript will still downlevel modern syntax (like `async`/`await` or arrow functions) to ES5.
+> **Important:** The `wb30` target disables Babel, but does not override your TypeScript compiler settings. Make sure your `tsconfig.json` (or `tsconfig.build.json`) extends `@mirta/tsconfig` or specifies a modern `compilerOptions.target` (such as `"ESNext"`), otherwise TypeScript will still downlevel modern syntax (like `async`/`await` or arrow functions) to ES5.
 
 ✅ Automatically added to projects scaffolded via `create-mirta` as a `devDependency` to handle their builds.
 

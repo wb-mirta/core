@@ -62,7 +62,7 @@ rollup -c node:@mirta/rollup/config --config-mirta config/wb30.json
 }
 ```
 
-> **Важно:** Режим `wb30` отключает Babel, но не переопределяет настройки компилятора TypeScript. Убедитесь, что в вашем `tsconfig.json` (или `tsconfig.build.json`) унаследован `@mirta/tsconfig` или явно задан современный `compilerOptions.target` (например, `"ESNext"` или `"ES2026"`), иначе TypeScript сам понизит синтаксис (`async`/`await`, стрелочные функции) до ES5.
+> **Важно:** Режим `wb30` отключает Babel, но не переопределяет настройки компилятора TypeScript. Убедитесь, что в вашем `tsconfig.json` (или `tsconfig.build.json`) унаследован `@mirta/tsconfig` или явно задан современный `compilerOptions.target` (например, `"ESNext"`), иначе TypeScript сам понизит синтаксис (`async`/`await`, стрелочные функции) до ES5.
 
 ✅ Автоматически добавляется в проекты, сгенерированные через `create-mirta`, как `devDependency` — используется для их сборки.
 
