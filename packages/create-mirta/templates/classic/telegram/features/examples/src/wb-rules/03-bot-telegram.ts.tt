@@ -1,3 +1,7 @@
+/**
+ * @overview Управление 3-режимной подсветкой через Telegram-бота.
+ **/
+
 import type { MessageBuilder } from '@mirta/chatbot';
 import { useTelegramBot } from '#wbm/bot-telegram';
 import { useBacklight, type LightMode } from '#wbm/backlight';
@@ -16,19 +20,16 @@ const bot = useTelegramBot();
 const messageBuilder = (b: MessageBuilder) => b
   .inlineKeyboard(k => k
     .row(r => r
-      .text('День ({}%)'.format(store.levels.day), t => t
-        .callback('backlight_day'))
-      .text('Вечер ({}%)'.format(store.levels.evening), t => t
-        .callback('backlight_evening'))
-      .text('Ночь ({}%)'.format(store.levels.night), t => t
-        .callback('backlight_night'))
+      .text('День ({}%)'.format(store.levels.day), t => t.callback('backlight_day'))
+      .text('Вечер ({}%)'.format(store.levels.evening), t => t.callback('backlight_evening'))
+      .text('Ночь ({}%)'.format(store.levels.night), t => t.callback('backlight_night'))
     )
   );
 
 const getFormattedStatus = () =>
-  'Режим: {} ({}%)'.format(
+  'Режим: {} (яркость: {}%)'.format(
     MODE_LABELS[backlight.mode],
-    store.levels[backlight.mode]
+    backlight.brightness
   );
 
 bot.onCommand('start', (_context, reply) => {
@@ -46,11 +47,24 @@ const CALLBACKS = [
 for (const [callbackId, mode] of CALLBACKS) {
 
   bot.onCallback(callbackId, ({ chatId }, done) => {
+{{#if features.wb20}}
+
+    backlight.setMode(mode);
+    done();
+
+    bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
+{{/if features.wb20}}
+{{#if features.wb30}}
 
     done();
 
-    backlight.setMode(mode);
-    bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
+    void (async () => {
+
+      await backlight.setModeAsync(mode);
+      bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
+
+    })();
+{{/if features.wb30}}
 
   });
 

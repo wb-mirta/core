@@ -22,11 +22,20 @@ export const useBacklightStore = defineStore('backlight', {
 
     setLevel(mode: LightMode, brightness: number) {
 
+      if (!Number.isFinite(brightness))
+        return;
+
       this.levels[mode] = Math.min(100, Math.max(0, brightness));
 
     },
 
     setTransition(step: number, intervalMs: number) {
+
+      if (!Number.isFinite(step) || step <= 0)
+        return;
+
+      if (!Number.isFinite(intervalMs) || intervalMs < 0)
+        return;
 
       this.step = step;
       this.intervalMs = intervalMs;

@@ -1,0 +1,25 @@
+/** @overview Сценарий переключения режимов подсветки по кнопке. */
+
+import { backlightDevice, useBacklight } from '#wbm/backlight';
+
+const backlight = useBacklight();
+
+defineRule('backlight_next_mode', {
+  whenChanged: backlightDevice.getCellId('next'),
+{{#if features.wb20 }}
+  then() {
+
+    backlight.nextMode();
+    log('Backlight mode: {}', backlight.mode);
+
+  },
+{{/if features.wb20 }}
+{{#if features.wb30 }}
+  async then() {
+
+    await backlight.nextModeAsync();
+    log('Backlight mode: {}, brightness: {}%', backlight.mode, backlight.brightness);
+
+  },
+{{/if features.wb30 }}
+});

@@ -1,0 +1,147 @@
+/**
+ * @overview Виртуальное устройство и модуль плавного управления
+ * 3-режимной подсветкой с профилями из @mirta/store.
+ **/
+
+import { useBacklightStore, type LightMode } from '#wbm/backlight-store';
+
+export type { LightMode } from '#wbm/backlight-store';
+
+const MODES: LightMode[] = ['day', 'evening', 'night'];
+
+export const backlightDevice = defineVirtualDevice('mirta_backlight', {
+  title: {
+    en: 'Backlight Demo',
+    ru: 'Демо-подсветка',
+  },
+  controls: {
+    next: {
+      type: 'pushbutton',
+      title: { en: 'Next Mode', ru: 'Сменить режим' },
+      order: 1,
+    },
+    mode: {
+      type: 'text',
+      title: { en: 'Mode', ru: 'Режим' },
+      value: 'day',
+      readonly: true,
+      order: 2,
+    },
+    brightness: {
+      type: 'range',
+      title: { en: 'Brightness', ru: 'Яркость' },
+      min: 0,
+      max: 100,
+      value: 100,
+      readonly: true,
+      order: 3,
+    },
+  },
+});
+
+export function useBacklight() {
+
+  const store = useBacklightStore();
+{{#if features.wb20 }}
+  let timerId: ReturnType<typeof setInterval> | undefined;
+
+  function stop() {
+    if (timerId !== undefined) {
+      clearInterval(timerId);
+      timerId = undefined;
+    }
+  }
+
+  function setMode(mode: LightMode) {
+
+    backlightDevice.setCellValue('mode', mode);
+    stop();
+
+    const target = store.levels[mode];
+
+    timerId = setInterval(() => {
+
+      const current = backlightDevice.getCellValue('brightness');
+      const delta = target - current;
+
+      if (Math.abs(delta) <= store.step) {
+        backlightDevice.setCellValue('brightness', target);
+        stop();
+      }
+      else {
+        backlightDevice.setCellValue('brightness', current + Math.sign(delta) * store.step);
+      }
+
+    }, store.intervalMs);
+
+  }
+
+  return {
+
+    get mode(): LightMode {
+      return backlightDevice.getCellValue('mode') as LightMode;
+    },
+
+    get brightness(): number {
+      return backlightDevice.getCellValue('brightness');
+    },
+
+    setMode,
+
+    nextMode() {
+      const nextIndex = (MODES.indexOf(this.mode) + 1) % MODES.length;
+      setMode(MODES[nextIndex]);
+    },
+
+  };
+{{/if features.wb20 }}
+{{#if features.wb30 }}
+  let transitionId = 0;
+
+  async function setModeAsync(mode: LightMode) {
+
+    backlightDevice.setCellValue('mode', mode);
+
+    const currentId = ++transitionId;
+    const target = store.levels[mode];
+
+    while (backlightDevice.getCellValue('brightness') !== target && currentId === transitionId) {
+
+      await sleep(store.intervalMs);
+
+      if (currentId !== transitionId)
+        return;
+
+      const current = backlightDevice.getCellValue('brightness');
+      const delta = target - current;
+      const next = Math.abs(delta) <= store.step
+        ? target
+        : current + Math.sign(delta) * store.step;
+
+      backlightDevice.setCellValue('brightness', next);
+
+    }
+
+  }
+
+  return {
+
+    get mode(): LightMode {
+      return backlightDevice.getCellValue('mode') as LightMode;
+    },
+
+    get brightness(): number {
+      return backlightDevice.getCellValue('brightness');
+    },
+
+    setModeAsync,
+
+    async nextModeAsync() {
+      const nextIndex = (MODES.indexOf(this.mode) + 1) % MODES.length;
+      await setModeAsync(MODES[nextIndex]);
+    },
+
+  };
+{{/if features.wb30 }}
+
+}

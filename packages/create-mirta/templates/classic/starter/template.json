@@ -1,12 +1,4 @@
 {
   "extends": "base",
-  "features": {
-    "compound": [
-      "wb20-examples",
-      "wb20-examples-vitest",
-      "wb30-examples",
-      "wb30-examples-vitest"
-    ]
-  },
   "order": 1010
 }

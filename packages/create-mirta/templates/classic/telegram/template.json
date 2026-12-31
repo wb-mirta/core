@@ -4,11 +4,7 @@
     "global": {
       "telegram": "required",
       "examples": "recommended"
-    },
-    "compound": [
-      "wb20-examples",
-      "wb30-examples"
-    ]
+    }
   },
   "order": 1030
 }
