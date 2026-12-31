@@ -352,320 +352,6 @@ importers:
         specifier: ^8.76.0
         version: 8.76.0(eslint@10.17.0)(typescript@5.9.2)
 
-  examples/e-classic/starter-wb20:
-    dependencies:
-      '@mirta/basics':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-basics
-      mirta:
-        specifier: workspace:*
-        version: link:../../../packages/mirta
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0)
-      '@mirta/cli':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-cli
-      '@mirta/globals':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-globals
-      '@mirta/rollup':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-rollup
-      '@mirta/testing':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-testing
-      '@mirta/tsconfig':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-tsconfig
-      '@stylistic/eslint-plugin':
-        specifier: ^6.1.0
-        version: 6.1.0(eslint@10.17.0)
-      '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
-      '@vitest/eslint-plugin':
-        specifier: ^1.6.28
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-      cross-env:
-        specifier: ^10.1.0
-        version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
-      rollup:
-        specifier: ^4.71.1
-        version: 4.71.1
-      tslib:
-        specifier: ^2.9.1
-        version: 2.9.1
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.76.0
-        version: 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      vitest:
-        specifier: ^4.1.12
-        version: 4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2))
-      vitest-mock-extended:
-        specifier: ^4.0.0
-        version: 4.0.0(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-
-  examples/e-classic/starter-wb20-notest:
-    dependencies:
-      '@mirta/basics':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-basics
-      mirta:
-        specifier: workspace:*
-        version: link:../../../packages/mirta
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0)
-      '@mirta/cli':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-cli
-      '@mirta/globals':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-globals
-      '@mirta/rollup':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-rollup
-      '@mirta/tsconfig':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-tsconfig
-      '@stylistic/eslint-plugin':
-        specifier: ^6.1.0
-        version: 6.1.0(eslint@10.17.0)
-      '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
-      cross-env:
-        specifier: ^10.1.0
-        version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
-      rollup:
-        specifier: ^4.71.1
-        version: 4.71.1
-      tslib:
-        specifier: ^2.9.1
-        version: 2.9.1
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.76.0
-        version: 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-
-  examples/e-classic/starter-wb30:
-    dependencies:
-      '@mirta/basics':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-basics
-      mirta:
-        specifier: workspace:*
-        version: link:../../../packages/mirta
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0)
-      '@mirta/cli':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-cli
-      '@mirta/globals':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-globals
-      '@mirta/rollup':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-rollup
-      '@mirta/testing':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-testing
-      '@mirta/tsconfig':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-tsconfig
-      '@stylistic/eslint-plugin':
-        specifier: ^6.1.0
-        version: 6.1.0(eslint@10.17.0)
-      '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
-      '@vitest/eslint-plugin':
-        specifier: ^1.6.28
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-      cross-env:
-        specifier: ^10.1.0
-        version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
-      rollup:
-        specifier: ^4.71.1
-        version: 4.71.1
-      tslib:
-        specifier: ^2.9.1
-        version: 2.9.1
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.76.0
-        version: 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      vitest:
-        specifier: ^4.1.12
-        version: 4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2))
-      vitest-mock-extended:
-        specifier: ^4.0.0
-        version: 4.0.0(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-
-  examples/e-classic/store-wb20:
-    dependencies:
-      '@mirta/basics':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-basics
-      '@mirta/store':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-store
-      mirta:
-        specifier: workspace:*
-        version: link:../../../packages/mirta
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0)
-      '@mirta/cli':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-cli
-      '@mirta/globals':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-globals
-      '@mirta/rollup':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-rollup
-      '@mirta/testing':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-testing
-      '@mirta/tsconfig':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-tsconfig
-      '@stylistic/eslint-plugin':
-        specifier: ^6.1.0
-        version: 6.1.0(eslint@10.17.0)
-      '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
-      '@vitest/eslint-plugin':
-        specifier: ^1.6.28
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-      cross-env:
-        specifier: ^10.1.0
-        version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
-      rollup:
-        specifier: ^4.71.1
-        version: 4.71.1
-      tslib:
-        specifier: ^2.9.1
-        version: 2.9.1
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.76.0
-        version: 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      vitest:
-        specifier: ^4.1.12
-        version: 4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2))
-      vitest-mock-extended:
-        specifier: ^4.0.0
-        version: 4.0.0(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-
-  examples/e-classic/store-wb30:
-    dependencies:
-      '@mirta/basics':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-basics
-      '@mirta/store':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-store
-      mirta:
-        specifier: workspace:*
-        version: link:../../../packages/mirta
-    devDependencies:
-      '@eslint/js':
-        specifier: ^10.0.1
-        version: 10.0.1(eslint@10.17.0)
-      '@mirta/cli':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-cli
-      '@mirta/globals':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-globals
-      '@mirta/rollup':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-rollup
-      '@mirta/testing':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-testing
-      '@mirta/tsconfig':
-        specifier: workspace:*
-        version: link:../../../packages/mirta-tsconfig
-      '@stylistic/eslint-plugin':
-        specifier: ^6.1.0
-        version: 6.1.0(eslint@10.17.0)
-      '@types/node':
-        specifier: ^24.19.5
-        version: 24.19.5
-      '@vitest/eslint-plugin':
-        specifier: ^1.6.28
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-      cross-env:
-        specifier: ^10.1.0
-        version: 10.1.0
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0
-      globals:
-        specifier: ^17.15.0
-        version: 17.15.0
-      rollup:
-        specifier: ^4.71.1
-        version: 4.71.1
-      tslib:
-        specifier: ^2.9.1
-        version: 2.9.1
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.76.0
-        version: 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      vitest:
-        specifier: ^4.1.12
-        version: 4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2))
-      vitest-mock-extended:
-        specifier: ^4.0.0
-        version: 4.0.0(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))
-
   examples/extended/basic:
     dependencies:
       mirta:
@@ -4561,24 +4247,6 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)':
-    dependencies:
-      '@eslint-community/regexpp': 4.12.2
-      '@typescript-eslint/parser': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      '@typescript-eslint/scope-manager': 8.76.0
-      '@typescript-eslint/type-utils': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      '@typescript-eslint/utils': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      '@typescript-eslint/visitor-keys': 8.76.0
-      eslint: 10.17.0
-      ignore: 7.0.5
-      natural-compare: 1.4.0
-      ts-api-utils: 2.5.0(typescript@5.9.3)
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-
   '@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.2)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.76.0
@@ -4593,35 +4261,12 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3)':
-    dependencies:
-      '@typescript-eslint/scope-manager': 8.76.0
-      '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(typescript@5.9.3)
-      '@typescript-eslint/visitor-keys': 8.76.0
-      debug: 4.4.3
-      eslint: 10.17.0
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-
   '@typescript-eslint/project-service@8.76.0(typescript@5.9.2)':
     dependencies:
       '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@5.9.2)
       '@typescript-eslint/types': 8.76.0
       debug: 4.4.3
       typescript: 5.9.2
-    transitivePeerDependencies:
-      - supports-color
-
-  '@typescript-eslint/project-service@8.76.0(typescript@5.9.3)':
-    dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@5.9.3)
-      '@typescript-eslint/types': 8.76.0
-      debug: 4.4.3
-      typescript: 5.9.3
     transitivePeerDependencies:
       - supports-color
 
@@ -4634,10 +4279,6 @@ snapshots:
     dependencies:
       typescript: 5.9.2
 
-  '@typescript-eslint/tsconfig-utils@8.76.0(typescript@5.9.3)':
-    dependencies:
-      typescript: 5.9.3
-
   '@typescript-eslint/type-utils@8.76.0(eslint@10.17.0)(typescript@5.9.2)':
     dependencies:
       '@typescript-eslint/types': 8.76.0
@@ -4647,20 +4288,6 @@ snapshots:
       eslint: 10.17.0
       ts-api-utils: 2.5.0(typescript@5.9.2)
       typescript: 5.9.2
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-
-  '@typescript-eslint/type-utils@8.76.0(eslint@10.17.0)(typescript@5.9.3)':
-    dependencies:
-      '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(typescript@5.9.3)
-      '@typescript-eslint/utils': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      debug: 4.4.3
-      eslint: 10.17.0
-      ts-api-utils: 2.5.0(typescript@5.9.3)
-      typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -4683,21 +4310,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/typescript-estree@8.76.0(typescript@5.9.3)':
-    dependencies:
-      '@typescript-eslint/project-service': 8.76.0(typescript@5.9.3)
-      '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@5.9.3)
-      '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/visitor-keys': 8.76.0
-      debug: 4.4.3
-      minimatch: 11.0.18
-      semver: 7.8.6
-      tinyglobby: 0.2.15
-      ts-api-utils: 2.5.0(typescript@5.9.3)
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - supports-color
-
   '@typescript-eslint/utils@8.76.0(eslint@10.17.0)(typescript@5.9.2)':
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@10.17.0)
@@ -4706,19 +4318,6 @@ snapshots:
       '@typescript-eslint/typescript-estree': 8.76.0(typescript@5.9.2)
       eslint: 10.17.0
       typescript: 5.9.2
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-
-  '@typescript-eslint/utils@8.76.0(eslint@10.17.0)(typescript@5.9.3)':
-    dependencies:
-      '@eslint-community/eslint-utils': 4.9.1(eslint@10.17.0)
-      '@typescript-eslint/scope-manager': 8.76.0
-      '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(typescript@5.9.3)
-      eslint: 10.17.0
-      typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -4737,20 +4336,6 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.2))(eslint@10.17.0)(typescript@5.9.2)
       typescript: 5.9.2
-      vitest: 4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2))
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-
-  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)(vitest@4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2)))':
-    dependencies:
-      '@typescript-eslint/scope-manager': 8.76.0
-      '@typescript-eslint/utils': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      eslint: 10.17.0
-    optionalDependencies:
-      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)
-      typescript: 5.9.3
       vitest: 4.1.12(@types/node@24.19.5)(vite@7.1.7(@types/node@24.19.5)(yaml@2.8.2))
     transitivePeerDependencies:
       - '@typescript/native'
@@ -5767,10 +5352,6 @@ snapshots:
     dependencies:
       typescript: 5.9.2
 
-  ts-api-utils@2.5.0(typescript@5.9.3):
-    dependencies:
-      typescript: 5.9.3
-
   ts-essentials@10.1.1(typescript@5.9.2):
     optionalDependencies:
       typescript: 5.9.2
@@ -5801,19 +5382,6 @@ snapshots:
       '@typescript-eslint/utils': 8.76.0(eslint@10.17.0)(typescript@5.9.2)
       eslint: 10.17.0
       typescript: 5.9.2
-    transitivePeerDependencies:
-      - '@typescript/native'
-      - supports-color
-      - tsrs
-
-  typescript-eslint@8.76.0(eslint@10.17.0)(typescript@5.9.3):
-    dependencies:
-      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@5.9.3))(eslint@10.17.0)(typescript@5.9.3)
-      '@typescript-eslint/parser': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      '@typescript-eslint/typescript-estree': 8.76.0(typescript@5.9.3)
-      '@typescript-eslint/utils': 8.76.0(eslint@10.17.0)(typescript@5.9.3)
-      eslint: 10.17.0
-      typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color

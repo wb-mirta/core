@@ -8,9 +8,14 @@
         "connection": "default",
 
         // Предустановки копирования директорий.
+{{#if features.wb20}}
         "mappings": ["wb-rules-es5"]
+{{/if features.wb20}}
+{{#if features.wb30}}
+        "mappings": ["wb30"]
+{{/if features.wb30}}
       },
-      // Экспериментальный код
+      // Проект для экспериментов
       "home-staging": {
 
         /**
@@ -30,7 +35,12 @@
         "connection": "default",
 
         // Предустановки копирования директорий.
+{{#if features.wb20}}
         "mappings": ["wb-rules-es5"]
+{{/if features.wb20}}
+{{#if features.wb30}}
+        "mappings": ["wb30"]
+{{/if features.wb30}}
       }
     }
   }

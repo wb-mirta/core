@@ -104,6 +104,24 @@ export default defineConfig([
       '@stylistic/padded-blocks': ['error', {
         'blocks': 'always',
       }],
+      '@stylistic/list-style': ['error', {
+        singleLine: {
+          spacing: 'never',
+          maxItems: 3,
+        },
+        multiLine: {
+          minItems: 0,
+        },
+        empty: 'ignore',
+        overrides: {
+          '{}': {
+            singleLine: {
+              spacing: 'always',
+            },
+          },
+          'CallExpression': 'off',
+        },
+      }],
     },
   },
 {{#if features.vitest}}

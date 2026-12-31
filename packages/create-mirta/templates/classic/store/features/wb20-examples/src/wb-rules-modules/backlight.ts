@@ -2,20 +2,16 @@
  * @overview Модуль управления 3-режимной подсветкой с плавным диммированием
  * через интервальные таймеры и общим состоянием в @mirta/store.
  **/
-
 import { useBacklightStore, type LightMode } from '#wbm/backlight-store';
 
 export type { LightMode } from '#wbm/backlight-store';
 
 export interface BacklightOptions {
 
-  /** Шаг изменения яркости за один тик (по умолчанию 5%). */
-  step?: number;
+  /** Вызывается при смене активного режима. */
+  onModeChange?: (mode: LightMode) => void;
 
-  /** Интервал между шагами, в мс (по умолчанию 50 мс). */
-  intervalMs?: number;
-
-  /** Вызывается при каждом изменении яркости. */
+  /** Вызывается при каждом шаге изменения яркости. */
   onBrightnessChange?: (brightness: number) => void;
 
 }
@@ -40,13 +36,11 @@ const MODES: LightMode[] = ['day', 'evening', 'night'];
 
 export function useBacklight(options: BacklightOptions = {}): Backlight {
 
-  const {
-    step = 5,
-    intervalMs = 50,
-    onBrightnessChange,
-  } = options;
-
+  const { onModeChange, onBrightnessChange } = options;
   const store = useBacklightStore();
+
+  let currentMode: LightMode = 'day';
+  let currentBrightness = store.levels.day;
   let timerId: ReturnType<typeof setInterval> | undefined;
 
   function stop() {
@@ -62,33 +56,34 @@ export function useBacklight(options: BacklightOptions = {}): Backlight {
 
   function setMode(mode: LightMode) {
 
-    store.setMode(mode);
+    currentMode = mode;
+    onModeChange?.(mode);
     stop();
 
-    const target = store.targetBrightness;
+    const target = store.levels[mode];
 
-    if (store.brightness === target)
+    if (currentBrightness === target)
       return;
 
     timerId = setInterval(() => {
 
-      const delta = target - store.brightness;
+      const delta = target - currentBrightness;
 
-      if (Math.abs(delta) <= step) {
+      if (Math.abs(delta) <= store.step) {
 
-        store.setBrightness(target);
+        currentBrightness = target;
         stop();
 
       }
       else {
 
-        store.setBrightness(store.brightness + Math.sign(delta) * step);
+        currentBrightness += Math.sign(delta) * store.step;
 
       }
 
-      onBrightnessChange?.(store.brightness);
+      onBrightnessChange?.(currentBrightness);
 
-    }, intervalMs);
+    }, store.intervalMs);
 
   }
 
@@ -96,13 +91,13 @@ export function useBacklight(options: BacklightOptions = {}): Backlight {
 
     get mode() {
 
-      return store.mode;
+      return currentMode;
 
     },
 
     get brightness() {
 
-      return store.brightness;
+      return currentBrightness;
 
     },
 
@@ -110,7 +105,7 @@ export function useBacklight(options: BacklightOptions = {}): Backlight {
 
     nextMode() {
 
-      const nextIndex = (MODES.indexOf(store.mode) + 1) % MODES.length;
+      const nextIndex = (MODES.indexOf(currentMode) + 1) % MODES.length;
       setMode(MODES[nextIndex]);
 
     },

@@ -9,13 +9,10 @@ export type { LightMode } from '#wbm/backlight-store';
 
 export interface BacklightOptions {
 
-  /** Шаг изменения яркости за один цикл (по умолчанию 5%). */
-  step?: number;
+  /** Вызывается при смене активного режима. */
+  onModeChange?: (mode: LightMode) => void;
 
-  /** Пауза между шагами, в мс (по умолчанию 50 мс). */
-  intervalMs?: number;
-
-  /** Вызывается при каждом изменении яркости. */
+  /** Вызывается при каждом шаге изменения яркости. */
   onBrightnessChange?: (brightness: number) => void;
 
 }
@@ -40,36 +37,35 @@ const MODES: LightMode[] = ['day', 'evening', 'night'];
 
 export function useBacklight(options: BacklightOptions = {}): Backlight {
 
-  const {
-    step = 5,
-    intervalMs = 50,
-    onBrightnessChange,
-  } = options;
-
+  const { onModeChange, onBrightnessChange } = options;
   const store = useBacklightStore();
+
+  let currentMode: LightMode = 'day';
+  let currentBrightness = store.levels.day;
   let transitionId = 0;
 
   async function setModeAsync(mode: LightMode) {
 
-    store.setMode(mode);
+    currentMode = mode;
+    onModeChange?.(mode);
 
     const current = ++transitionId;
-    const target = store.targetBrightness;
+    const target = store.levels[mode];
 
-    while (store.brightness !== target && current === transitionId) {
+    while (currentBrightness !== target && current === transitionId) {
 
-      await sleep(intervalMs);
+      await sleep(store.intervalMs);
 
       if (current !== transitionId)
         return;
 
-      const delta = target - store.brightness;
-      const next = Math.abs(delta) <= step
-        ? target
-        : store.brightness + Math.sign(delta) * step;
+      const delta = target - currentBrightness;
 
-      store.setBrightness(next);
-      onBrightnessChange?.(store.brightness);
+      currentBrightness = Math.abs(delta) <= store.step
+        ? target
+        : currentBrightness + Math.sign(delta) * store.step;
+
+      onBrightnessChange?.(currentBrightness);
 
     }
 
@@ -79,13 +75,13 @@ export function useBacklight(options: BacklightOptions = {}): Backlight {
 
     get mode() {
 
-      return store.mode;
+      return currentMode;
 
     },
 
     get brightness() {
 
-      return store.brightness;
+      return currentBrightness;
 
     },
 
@@ -93,7 +89,7 @@ export function useBacklight(options: BacklightOptions = {}): Backlight {
 
     async nextModeAsync() {
 
-      const nextIndex = (MODES.indexOf(store.mode) + 1) % MODES.length;
+      const nextIndex = (MODES.indexOf(currentMode) + 1) % MODES.length;
       await setModeAsync(MODES[nextIndex]);
 
     },
