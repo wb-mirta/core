@@ -54,6 +54,11 @@ export async function resolveFeaturesAsync(
 
   const features = extractFeatures(context.templates);
 
+  features[context.target] = {
+    state: 'required',
+    origin: FEATURE_ORIGIN_CLI,
+  };
+
   for (const [key, value] of Object.entries(overrides)) {
 
     if (value === undefined)

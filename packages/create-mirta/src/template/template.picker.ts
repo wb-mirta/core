@@ -3,7 +3,7 @@ import { t } from '#i18n';
 import { prompts } from '#utils/prompts';
 import type { Template } from './types';
 
-export async function pickTargetAsync(
+export async function pickTemplateAsync(
 
   templates: ReadonlyMap<string, Template>,
   templateName?: string

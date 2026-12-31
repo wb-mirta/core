@@ -2,7 +2,7 @@ import { CreationError } from '#errors/create';
 import type { ProjectSelection } from '#project/types';
 import { discoverTemplatesAsync } from './discover';
 import { buildSequence } from './sequence.builder';
-import { pickTargetAsync } from './target.picker';
+import { pickTemplateAsync } from './template.picker';
 import type { TemplateSequence } from './types';
 
 export async function resolveTemplateSequenceAsync(
@@ -18,13 +18,13 @@ export async function resolveTemplateSequenceAsync(
   if (templates.size === 0)
     throw CreationError.get('load.noTemplates', type);
 
-  const target = await pickTargetAsync(
+  const targetTemplate = await pickTemplateAsync(
     templates,
     templateName
   );
 
   return buildSequence(
-    target,
+    targetTemplate,
     templates
   );
 

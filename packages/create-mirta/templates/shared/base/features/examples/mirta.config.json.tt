@@ -5,6 +5,7 @@
   "deploy": {
     // Наборы правил копирования файлов: из папки проекта в папку контроллера.
     "mappings": {
+{{#if features.wb20}}
       // Стандартный набор для wb-rules под Duktape на ES5.
       "wb-rules-es5": [
         // Копирование модулей.
@@ -28,12 +29,34 @@
           "protect": ["alarms.conf"]
         }
       ],
+{{/if features.wb20}}
+{{#if features.wb30}}
+      "wb30": [
+        // Копирование модулей.
+        {
+          "from": "dist/wb30/wb-rules-modules/",
+          "to": "/mnt/data/etc/wb-rules-modules/",
+          "cleanup": true,
+        },
+        // Копирование скриптов.
+        {
+          "from": "dist/wb30/wb-rules/",
+          "to": "/mnt/data/etc/wb-rules/",
+
+          // Очистить целевое расположение от других файлов.
+          "cleanup": true,
+
+          // Предотвратить очистку для указанных файлов, они останутся.
+          // Можно использовать wildcard.
+          "protect": ["alarms.conf"],
+        }
+      ],
+{{/if features.wb30}}
       // Расширенный набор: добавляем ещё и шаблоны устройств.
       "templates": [
         {
           "from": "templates/",
           "to": "/etc/wb-mqtt-serial.conf.d/templates/",
-
           // Существующие шаблоны не удаляем.
           "cleanup": false
         }
@@ -44,7 +67,12 @@
       // Встроенный профиль (здесь переопределён явно)
       "default": {
         "connection": "default",
+{{#if features.wb20}}
         "mappings": ["wb-rules-es5"]
+{{/if features.wb20}}
+{{#if features.wb30}}
+        "mappings": ["wb30"]
+{{/if features.wb30}}
       }
     }
   }

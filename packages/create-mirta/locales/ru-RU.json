@@ -23,6 +23,13 @@
   "captions.intro": "Настройки проекта",
   "captions.deploy": "Настройки развёртывания",
 
+  "target.prompt": "Версия wb-rules",
+  "target.wb20.title": "2.0 (ES5 / Duktape)",
+  "target.wb20.description": "проверенный и стабильный движок",
+  "target.wb30.title": "3.0 (ES2026 / QuickJS)",
+  "target.wb30.description": "современный движок (экспериментальный, подготовьте контроллер)",
+  "target.unsupported": "Значение версии wb-rules '{target}' не поддерживается",
+
   "projectType.prompt": "Тип проекта",
   "projectType.classic": "Классический — для контроллера Wiren Board",
   "projectType.mono": "Моно — для связанных проектов и NPM",

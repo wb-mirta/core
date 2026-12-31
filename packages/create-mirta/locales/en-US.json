@@ -23,6 +23,13 @@
   "captions.intro": "Project Settings",
   "captions.deploy": "Deploy Settings",
 
+  "target.prompt": "wb-rules version",
+  "target.wb20.title": "2.0 (ES5 / Duktape)",
+  "target.wb20.description": "proven and stable engine",
+  "target.wb30.title": "3.0 (ES2026 / QuickJS)",
+  "target.wb30.description": "modern engine (experimental, prepare controller)",
+  "target.unsupported": "Unsupported wb-rules version '{target}'",
+
   "projectType.prompt": "Project Type",
   "projectType.classic": "Classic — for Wiren Board controller",
   "projectType.mono": "Mono — for related projects and NPM",
