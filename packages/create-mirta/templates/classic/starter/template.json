@@ -1,4 +1,9 @@
 {
   "extends": "base",
+  "features": {
+    "compound": [
+      "examples-vitest"
+    ]
+  },
   "order": 1010
 }

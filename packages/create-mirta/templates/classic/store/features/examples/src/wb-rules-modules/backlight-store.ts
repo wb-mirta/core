@@ -4,6 +4,7 @@
 
 import { defineStore } from '@mirta/store';
 
+/** Доступные режимы работы подсветки. */
 export type LightMode = 'day' | 'evening' | 'night';
 
 export const useBacklightStore = defineStore('backlight', {
@@ -22,7 +23,7 @@ export const useBacklightStore = defineStore('backlight', {
 
     setLevel(mode: LightMode, brightness: number) {
 
-      if (!Number.isFinite(brightness))
+      if (!isFinite(brightness))
         return;
 
       this.levels[mode] = Math.min(100, Math.max(0, brightness));
@@ -31,10 +32,10 @@ export const useBacklightStore = defineStore('backlight', {
 
     setTransition(step: number, intervalMs: number) {
 
-      if (!Number.isFinite(step) || step <= 0)
+      if (!isFinite(step) || step <= 0)
         return;
 
-      if (!Number.isFinite(intervalMs) || intervalMs < 0)
+      if (!isFinite(intervalMs) || intervalMs < 0)
         return;
 
       this.step = step;

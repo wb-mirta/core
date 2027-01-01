@@ -1,11 +1,7 @@
-/**
- * @overview Управление 3-режимной подсветкой через Telegram-бота.
- **/
-
 import type { MessageBuilder } from '@mirta/chatbot';
-import { useTelegramBot } from '#wbm/bot-telegram';
 import { useBacklight, type LightMode } from '#wbm/backlight';
 import { useBacklightStore } from '#wbm/backlight-store';
+import { useTelegramBot } from '#wbm/bot-telegram';
 
 const MODE_LABELS: Record<LightMode, string> = {
   day: 'День',
@@ -26,11 +22,13 @@ const messageBuilder = (b: MessageBuilder) => b
     )
   );
 
-const getFormattedStatus = () =>
-  'Режим: {} (яркость: {}%)'.format(
+function getFormattedStatus(): string {
+  return 'Режим: {} (яркость: {}%, цель: {}%)'.format(
     MODE_LABELS[backlight.mode],
-    backlight.brightness
+    backlight.brightness,
+    store.levels[backlight.mode]
   );
+}
 
 bot.onCommand('start', (_context, reply) => {
 
@@ -44,27 +42,36 @@ const CALLBACKS = [
   ['backlight_night', 'night'],
 ] as const;
 
+{{#if features.wb30 }}
+let requestId = 0;
+{{/if features.wb30 }}
+
 for (const [callbackId, mode] of CALLBACKS) {
 
   bot.onCallback(callbackId, ({ chatId }, done) => {
-{{#if features.wb20}}
 
-    backlight.setMode(mode);
+    backlight.mode = mode;
     done();
+{{#if features.wb20 }}
 
     bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
-{{/if features.wb20}}
-{{#if features.wb30}}
+{{/if features.wb20 }}
+{{#if features.wb30 }}
 
-    done();
+    const currentRequest = ++requestId;
+    const target = store.levels[mode];
+    const stepTimeout = Math.max(500, store.intervalMs * 3);
 
     void (async () => {
 
-      await backlight.setModeAsync(mode);
-      bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
+      while (currentRequest === requestId && backlight.brightness !== target)
+        await changed(backlight.device.getCellId('brightness'), stepTimeout);
+
+      if (currentRequest === requestId)
+        bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
 
     })();
-{{/if features.wb30}}
+{{/if features.wb30 }}
 
   });
 

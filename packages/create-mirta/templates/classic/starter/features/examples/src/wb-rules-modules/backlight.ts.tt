@@ -1,16 +1,13 @@
-/** @overview Виртуальное устройство трёхрежимной подсветки. */
+/**
+ * @overview Контракт устройства и контроллер плавного управления 3-режимной подсветкой.
+ **/
 
+/** Доступные режимы работы подсветки. */
 export type LightMode = 'day' | 'evening' | 'night';
 
-const MODES: LightMode[] = ['day', 'evening', 'night'];
+export const DEVICE_ID = 'mirta_backlight';
 
-const LEVELS: Record<LightMode, number> = {
-  day: 100,
-  evening: 40,
-  night: 10,
-};
-
-export const backlightDevice = defineVirtualDevice('mirta_backlight', {
+export const DEVICE_OPTIONS = {
   title: {
     en: 'Backlight Demo',
     ru: 'Демо-подсветка',
@@ -38,10 +35,40 @@ export const backlightDevice = defineVirtualDevice('mirta_backlight', {
       order: 3,
     },
   },
-});
+} satisfies WbRules.DeviceOptions;
 
+export type BacklightDeviceOptions = typeof DEVICE_OPTIONS;
+
+const MODES: LightMode[] = ['day', 'evening', 'night'];
+
+const LEVELS: Record<LightMode, number> = {
+  day: 100,
+  evening: 40,
+  night: 10,
+};
+
+const STEP = 5;
+const INTERVAL_MS = 50;
+
+/** Возвращает типизированный экземпляр устройства подсветки. */
+export function getBacklightDevice() {
+
+  const device = getDevice<BacklightDeviceOptions>(DEVICE_ID);
+
+  if (!device)
+    throw new Error(`Device "${DEVICE_ID}" is not initialized`);
+
+  return device;
+
+}
+
+/**
+ * Возвращает контроллер плавного управления 3-режимной подсветкой.
+ **/
 export function useBacklight() {
-{{#if features.wb20}}
+
+  const device = getBacklightDevice();
+{{#if features.wb20 }}
 
   let timerId: ReturnType<typeof setInterval> | undefined;
 
@@ -56,84 +83,95 @@ export function useBacklight() {
 
   }
 
-  function setMode(mode: LightMode) {
+  /** Плавно изменяет яркость до целевого уровня выбранного режима. */
+  function applyMode(mode: LightMode) {
 
-    backlightDevice.setCellValue('mode', mode);
     stop();
 
     const target = LEVELS[mode];
 
     timerId = setInterval(() => {
 
-      const current = backlightDevice.getCellValue('brightness');
-      const delta = target - current;
+      const current = device.getCellValue('brightness');
+      const diff = target - current;
 
-      if (Math.abs(delta) <= 5) {
+      if (Math.abs(diff) <= STEP) {
 
-        backlightDevice.setCellValue('brightness', target);
+        device.setCellValue('brightness', target);
         stop();
-
-      }
-      else {
-
-        backlightDevice.setCellValue('brightness', current + Math.sign(delta) * 5);
+        return;
 
       }
 
-    }, 50);
+      const direction = diff > 0 ? 1 : -1;
+      device.setCellValue('brightness', current + direction * STEP);
+
+    }, INTERVAL_MS);
 
   }
 
   return {
 
+    device,
+
     get mode(): LightMode {
 
-      return backlightDevice.getCellValue('mode') as LightMode;
+      return device.getCellValue('mode') as LightMode;
+
+    },
+
+    set mode(value: LightMode) {
+
+      device.setCellValue('mode', value);
 
     },
 
     get brightness(): number {
 
-      return backlightDevice.getCellValue('brightness');
+      return device.getCellValue('brightness');
 
     },
 
-    setMode,
-
+    /** Переключает режим на следующий по кругу. */
     nextMode() {
 
       const nextIndex = (MODES.indexOf(this.mode) + 1) % MODES.length;
-      setMode(MODES[nextIndex]);
+      device.setCellValue('mode', MODES[nextIndex]);
 
     },
 
+    applyMode,
+
   };
-{{/if features.wb20}}
-{{#if features.wb30}}
+{{/if features.wb20 }}
+{{#if features.wb30 }}
 
   let transitionId = 0;
 
-  async function setModeAsync(mode: LightMode) {
-
-    backlightDevice.setCellValue('mode', mode);
+  /** Асинхронно и плавно изменяет яркость до целевого уровня выбранного режима. */
+  async function applyModeAsync(mode: LightMode) {
 
     const currentId = ++transitionId;
     const target = LEVELS[mode];
 
-    while (backlightDevice.getCellValue('brightness') !== target && currentId === transitionId) {
+    while (device.getCellValue('brightness') !== target && currentId === transitionId) {
 
-      await sleep(50);
+      await sleep(INTERVAL_MS);
 
       if (currentId !== transitionId)
         return;
 
-      const current = backlightDevice.getCellValue('brightness');
-      const delta = target - current;
-      const next = Math.abs(delta) <= 5
-        ? target
-        : current + Math.sign(delta) * 5;
+      const current = device.getCellValue('brightness');
+      const diff = target - current;
 
-      backlightDevice.setCellValue('brightness', next);
+      if (Math.abs(diff) <= STEP) {
+
+        device.setCellValue('brightness', target);
+        return;
+
+      }
+
+      device.setCellValue('brightness', current + Math.sign(diff) * STEP);
 
     }
 
@@ -141,28 +179,37 @@ export function useBacklight() {
 
   return {
 
+    device,
+
     get mode(): LightMode {
 
-      return backlightDevice.getCellValue('mode') as LightMode;
+      return device.getCellValue('mode') as LightMode;
+
+    },
+
+    set mode(value: LightMode) {
+
+      device.setCellValue('mode', value);
 
     },
 
     get brightness(): number {
 
-      return backlightDevice.getCellValue('brightness');
+      return device.getCellValue('brightness');
 
     },
 
-    setModeAsync,
-
-    async nextModeAsync() {
+    /** Переключает режим на следующий по кругу. */
+    nextMode() {
 
       const nextIndex = (MODES.indexOf(this.mode) + 1) % MODES.length;
-      await setModeAsync(MODES[nextIndex]);
+      device.setCellValue('mode', MODES[nextIndex]);
 
     },
 
+    applyModeAsync,
+
   };
-{{/if features.wb30}}
+{{/if features.wb30 }}
 
 }
