@@ -1,3 +1,17 @@
+## [0.5.5](https://github.com/wb-mirta/core/compare/v0.5.4...v0.5.5) (2027-01-01)
+
+
+### Features
+
+* **core,create-mirta:** add JetBrains IDE Vitest run config ([#290](https://github.com/wb-mirta/core/issues/290)) ([66b7612](https://github.com/wb-mirta/core/commit/66b76128d4fd2c00754f70b95d4b8c81afbc2c13))
+* **create-mirta:** add wb30 target, templates ([#294](https://github.com/wb-mirta/core/issues/294)) ([a186282](https://github.com/wb-mirta/core/commit/a18628289050c507379f429b600c325da885d522))
+* **mirta-config,mirta-rollup:** add wb30 build target ([#293](https://github.com/wb-mirta/core/issues/293)) ([4910704](https://github.com/wb-mirta/core/commit/4910704e6936499753babca965e24e6eb9878ba1))
+* **mirta-config:** extract from @mirta/cli ([#291](https://github.com/wb-mirta/core/issues/291)) ([50e7c44](https://github.com/wb-mirta/core/commit/50e7c44875f57493f4a8ef550245d1ce3d3b9edf))
+* **mirta-config:** implement cascading resolution ([#292](https://github.com/wb-mirta/core/issues/292)) ([1bf0f92](https://github.com/wb-mirta/core/commit/1bf0f92d8027b6c664e342ad8c1ed5e65971bc5a))
+* **mirta-globals:** rework wb-rules types ([#284](https://github.com/wb-mirta/core/issues/284)) ([ca68c73](https://github.com/wb-mirta/core/commit/ca68c73151a603a5fb9d0844ea2b533523986748))
+
+
+
 ## [0.5.4](https://github.com/wb-mirta/core/compare/v0.5.3...v0.5.4) (2026-12-23)
 
 
