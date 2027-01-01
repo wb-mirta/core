@@ -159,7 +159,7 @@ export function applyTemplatedText(
 
   // Сначала обрабатываем условные блоки: {{#if key}}...{{/if key}}
   content = content.replace(
-    /{{#if\s+([a-zA-Z0-9_.]+)}}\n?([\s\S]*?)\n?{{\/if\s+\1}}/g,
+    /{{#if\s+([a-zA-Z0-9_.]+)\s*}}\r?\n?([\s\S]*?){{\/if\s+\1\s*}}\r?\n?/g,
     (_, key: string, blockContent: string) => {
 
       return key in data ? applyTemplatedText(blockContent, data) : '';

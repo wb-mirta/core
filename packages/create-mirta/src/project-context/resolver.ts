@@ -1,17 +1,22 @@
+import { basename, resolve, sep } from 'node:path';
+import { TARGET_WB20, type BuildTarget } from '@mirta/config';
+
+import { CreationError, OperationCanceledError } from '#errors';
 import { t } from '#i18n';
 import type { ProjectSelection } from '#project/types';
 import { resolveTemplateSequenceAsync } from '#template/index';
+import { isDirEmptyAsync, isExistsAsync } from '#utils/file-system';
 import { logger } from '#utils/logger';
-import { resolve, sep } from 'node:path';
 import { confirmOverwriteAsync } from './overwrite.confirm';
 import { promptProjectFolderAsync } from './project-folder.prompt';
 import type { ProjectContext } from './types';
-import { CreationError, OperationCanceledError } from '#errors';
-import { isDirEmptyAsync, isExistsAsync } from '#utils/file-system';
+import { toValidPackageName } from '#package/resolver';
 
 export interface ResolutionOptions {
 
   cwd?: string;
+
+  target?: BuildTarget;
 
   projectFolder?: string;
 
@@ -31,16 +36,18 @@ export async function resolveProjectContextAsync(
   const {
 
     cwd = process.cwd(),
+    target = TARGET_WB20,
     barebone,
 
   } = options;
 
-  const projectName = options.projectFolder || await promptProjectFolderAsync(`wb-mirta-${selection.type}`);
+  const defaultProjectName = `wb-mirta-${selection.type}`;
+  const projectFolder = options.projectFolder || await promptProjectFolderAsync(defaultProjectName);
 
   if (options.projectFolder)
     logger.step(`${t('projectFolder.prompt')}: ${options.projectFolder}`);
 
-  const projectRoot = resolve(cwd, projectName);
+  const projectRoot = resolve(cwd, projectFolder);
 
   if (!projectRoot.startsWith(cwd.endsWith('/') ? cwd : cwd + sep) && projectRoot !== cwd)
     throw CreationError.get('project.outsideRoot');
@@ -60,18 +67,22 @@ export async function resolveProjectContextAsync(
 
   }
 
+  const projectName = toValidPackageName(basename(projectFolder))
+    || defaultProjectName;
+
   const templates = await resolveTemplateSequenceAsync(selection);
 
   return {
 
-    rootDir: projectRoot,
     name: projectName,
+    rootDir: projectRoot,
 
-    shouldOverwrite: shouldOverwrite,
+    shouldOverwrite,
     shouldCreate: !isExists,
 
-    templates: templates,
-    barebone: barebone,
+    target,
+    templates,
+    barebone,
 
   };
 

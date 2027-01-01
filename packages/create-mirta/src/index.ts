@@ -11,6 +11,7 @@ import { getFinalMessage } from '#message-final';
 import { getHelpMessage } from '#message-help';
 import { pickProjectAsync } from '#project/picker';
 import { resolveProjectContextAsync } from '#project-context/resolver';
+import { pickTargetAsync } from '#target/picker';
 
 const initialSchema = ({
 
@@ -25,6 +26,9 @@ const initialSchema = ({
     short: 'h',
   },
   locale: {
+    type: 'string',
+  },
+  target: {
     type: 'string',
   },
   template: {
@@ -71,12 +75,16 @@ async function run() {
   console.log(t('title'));
   console.log();
 
+  // Выбираем уровень wb-rules.
+  const target = await pickTargetAsync(argv.target?.toLowerCase());
+
   // Определяем тип шаблона - по аргументам или через вопрос пользователю.
   const selection = await pickProjectAsync(argv.template?.toLowerCase());
 
   const runner = await resolveRunnerAsync(selection.type);
 
   const context = await resolveProjectContextAsync(selection, {
+    target,
     projectFolder: positionals[0],
     forceOverwrite: argv.force,
     barebone: argv.bare,

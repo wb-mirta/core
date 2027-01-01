@@ -1,0 +1,78 @@
+/** @overview Юнит-тесты модуля управления 3-режимной подсветкой. */
+
+import { useSimulator } from '@mirta/testing';
+import { DEVICE_ID, DEVICE_OPTIONS, useBacklight } from '#wbm/backlight';
+
+const sim = useSimulator();
+
+describe('useBacklight', () => {
+
+  beforeEach(() => {
+
+    sim.reset();
+    defineVirtualDevice(DEVICE_ID, DEVICE_OPTIONS);
+    vi.useFakeTimers();
+
+  });
+
+  afterEach(() => {
+
+    vi.useRealTimers();
+
+  });
+
+  it('should start in day mode with 100% brightness', () => {
+
+    const backlight = useBacklight();
+
+    expect(backlight.mode).toBe('day');
+    expect(backlight.brightness).toBe(100);
+
+  });
+
+  it('should cycle through modes on nextMode', () => {
+
+    const backlight = useBacklight();
+
+    backlight.nextMode();
+    expect(backlight.mode).toBe('evening');
+
+    backlight.nextMode();
+    expect(backlight.mode).toBe('night');
+
+    backlight.nextMode();
+    expect(backlight.mode).toBe('day');
+
+  });
+
+{{#if features.wb20 }}
+  it('should smoothly change brightness to target mode', () => {
+
+    const backlight = useBacklight();
+
+    // day (100%) -> evening (40%): 12 шагов по 5% * 50 мс = 600 мс
+    backlight.applyMode('evening');
+    vi.advanceTimersByTime(600);
+
+    expect(backlight.brightness).toBe(40);
+    expect(dev['mirta_backlight/brightness']).toBe(40);
+
+  });
+{{/if features.wb20 }}
+{{#if features.wb30 }}
+  it('should smoothly change brightness to target mode', async () => {
+
+    const backlight = useBacklight();
+
+    // day (100%) -> evening (40%): 12 шагов по 5% * 50 мс = 600 мс
+    const task = backlight.applyModeAsync('evening');
+    await vi.advanceTimersByTimeAsync(600);
+    await task;
+
+    expect(backlight.brightness).toBe(40);
+    expect(dev['mirta_backlight/brightness']).toBe(40);
+
+  });
+{{/if features.wb30 }}
+
+});

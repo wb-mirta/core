@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "types": [
+      "@mirta/globals/wb20"
+    ]
+  }
+}

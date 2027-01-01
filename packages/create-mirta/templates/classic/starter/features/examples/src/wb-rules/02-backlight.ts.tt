@@ -1,0 +1,36 @@
+/** @overview Сценарий управления 3-режимной подсветкой. */
+
+import { useBacklight, type LightMode } from '#wbm/backlight';
+
+const backlight = useBacklight();
+
+// По нажатию кнопки переключаем активный режим
+defineRule('backlight_next_mode', {
+  whenChanged: backlight.device.getCellId('next'),
+  then: () => backlight.nextMode(),
+});
+
+// При смене режима плавно меняем яркость
+defineRule('backlight_apply_mode', {
+  whenChanged: backlight.device.getCellId('mode'),
+{{#if features.wb20 }}
+  then(newValue) {
+
+    const mode = newValue as LightMode;
+    backlight.applyMode(mode);
+
+    log('Backlight mode: {}', mode);
+
+  },
+{{/if features.wb20 }}
+{{#if features.wb30 }}
+  async then(newValue) {
+
+    const mode = newValue as LightMode;
+    await backlight.applyModeAsync(mode);
+
+    log('Backlight mode: {}, brightness: {}%', mode, backlight.brightness);
+
+  },
+{{/if features.wb30 }}
+});

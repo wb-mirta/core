@@ -1,0 +1,96 @@
+/** @overview Юнит-тесты модуля управления подсветкой и профилей @mirta/store. */
+
+import { useSimulator } from '@mirta/testing';
+import { DEVICE_ID, DEVICE_OPTIONS, useBacklight } from '#wbm/backlight';
+import { useBacklightStore } from '#wbm/backlight-store';
+
+const sim = useSimulator();
+
+describe('useBacklight', () => {
+
+  beforeEach(() => {
+
+    sim.reset();
+    defineVirtualDevice(DEVICE_ID, DEVICE_OPTIONS);
+
+    const store = useBacklightStore();
+    store.setLevel('day', 100);
+    store.setLevel('evening', 40);
+    store.setLevel('night', 10);
+    store.setTransition(5, 50);
+
+    vi.useFakeTimers();
+
+  });
+
+  afterEach(() => {
+
+    vi.useRealTimers();
+
+  });
+
+  it('should start in day mode with 100% brightness', () => {
+
+    const backlight = useBacklight();
+
+    expect(backlight.mode).toBe('day');
+    expect(backlight.brightness).toBe(100);
+
+  });
+
+  it('should ignore invalid transition settings and keep previous state', () => {
+
+    const store = useBacklightStore();
+    store.setTransition(10, 25);
+
+    store.setTransition(0, 50);
+    store.setTransition(-5, 50);
+    store.setTransition(Number.NaN, 50);
+    store.setTransition(Number.POSITIVE_INFINITY, 50);
+    store.setTransition(15, -10);
+    store.setTransition(15, Number.NaN);
+
+    expect(store.step).toBe(10);
+    expect(store.intervalMs).toBe(25);
+
+  });
+
+{{#if features.wb20 }}
+  it('should apply custom profile levels and transition settings from store', () => {
+
+    const store = useBacklightStore();
+    store.setLevel('evening', 60);
+    store.setTransition(10, 25);
+
+    const backlight = useBacklight();
+
+    // day (100%) -> evening (60%): 4 шага по 10% * 25 мс = 100 мс
+    backlight.applyMode('evening');
+    vi.advanceTimersByTime(100);
+
+    expect(backlight.brightness).toBe(60);
+    expect(dev['mirta_backlight/brightness']).toBe(60);
+
+  });
+{{/if features.wb20 }}
+{{#if features.wb30 }}
+  it('should apply custom profile levels and transition settings from store', async () => {
+
+    const store = useBacklightStore();
+    store.setLevel('evening', 60);
+    store.setTransition(10, 25);
+
+    const backlight = useBacklight();
+
+    // day (100%) -> evening (60%): 4 шага по 10% * 25 мс = 100 мс
+    const task = backlight.applyModeAsync('evening');
+    await vi.advanceTimersByTimeAsync(100);
+    await task;
+
+    expect(backlight.brightness).toBe(60);
+    expect(dev['mirta_backlight/brightness']).toBe(60);
+
+  });
+{{/if features.wb30 }}
+
+});

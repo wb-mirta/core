@@ -19,10 +19,22 @@ function createSimulator(): CoreSimulator {
 
   const simulators: Record<string, SimulatorInstance | undefined> = {};
 
+  function sleep(durationMs: number): Promise<void> {
+
+    return new Promise((resolve) => {
+
+      setTimeout(resolve, durationMs);
+
+    });
+
+  }
+
   function reset() {
 
     for (const key in simulators)
       simulators[key]?.reset();
+
+    global.sleep = sleep;
 
   }
 

@@ -1,5 +1,5 @@
 {
-  "extends": "starter",
+  "extends": "store",
   "features": {
     "global": {
       "telegram": "required",

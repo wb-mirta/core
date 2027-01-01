@@ -47,8 +47,8 @@ export const useTelegramBot = defineTelegramBot(auth, {
     start: { policy: 'admin' },
   },
   callbacks: {
-    counter_reset: { policy: 'admin' },
-    counter_decrease: { policy: 'admin' },
-    counter_increase: { policy: 'admin' },
+    backlight_day: { policy: 'admin' },
+    backlight_evening: { policy: 'admin' },
+    backlight_night: { policy: 'admin' },
   },
 });

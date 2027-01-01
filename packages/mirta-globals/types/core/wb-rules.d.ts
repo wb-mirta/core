@@ -859,7 +859,9 @@ declare function defineVirtualDevice<TOptions extends WbRules.DeviceOptions>(
  * @param deviceId Идентификатор устройства.
  *
  **/
-declare function getDevice(deviceId: string): WbRules.Device | undefined;
+declare function getDevice<
+  TOptions extends WbRules.DeviceOptions = WbRules.DeviceOptions
+>(deviceId: string): WbRules.Device<TOptions> | undefined;
 
 /**
  * Возвращает объект известного контрола с выведенным типом значения.

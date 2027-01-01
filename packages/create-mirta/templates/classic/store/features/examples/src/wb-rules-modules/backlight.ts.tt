@@ -1,0 +1,201 @@
+/**
+ * @overview Контракт устройства и контроллер плавного управления 3-режимной подсветкой
+ * с профилями яркости из @mirta/store.
+ **/
+import { useBacklightStore, type LightMode } from '#wbm/backlight-store';
+
+export type { LightMode } from '#wbm/backlight-store'
+
+export const DEVICE_ID = 'mirta_backlight';
+
+export const DEVICE_OPTIONS = {
+  title: {
+    en: 'Backlight Demo',
+    ru: 'Демо-подсветка',
+  },
+  controls: {
+    next: {
+      type: 'pushbutton',
+      title: { en: 'Next Mode', ru: 'Сменить режим' },
+      order: 1,
+    },
+    mode: {
+      type: 'text',
+      title: { en: 'Mode', ru: 'Режим' },
+      value: 'day',
+      readonly: true,
+      order: 2,
+    },
+    brightness: {
+      type: 'range',
+      title: { en: 'Brightness', ru: 'Яркость' },
+      min: 0,
+      max: 100,
+      value: 100,
+      readonly: true,
+      order: 3,
+    },
+  },
+} satisfies WbRules.ControlDeviceOptions;
+
+export type BacklightDeviceOptions = typeof DEVICE_OPTIONS;
+
+const MODES: LightMode[] = ['day', 'evening', 'night'];
+
+/** Возвращает типизированный экземпляр устройства подсветки. */
+export function getBacklightDevice() {
+
+  const device = getDevice<BacklightDeviceOptions>(DEVICE_ID);
+
+  if (!device)
+    throw new Error(`Device "${DEVICE_ID}" is not initialized`);
+
+  return device;
+
+}
+
+/**
+ * Возвращает контроллер плавного управления 3-режимной подсветкой.
+ *
+ **/
+export function useBacklight() {
+
+  const store = useBacklightStore();
+  const device = getBacklightDevice();
+{{#if features.wb20 }}
+
+  let timerId: ReturnType<typeof setInterval> | undefined;
+
+  function stop() {
+
+    if (timerId !== undefined) {
+
+      clearInterval(timerId);
+      timerId = undefined;
+
+    }
+
+  }
+
+  /** Плавно изменяет яркость до целевого уровня выбранного режима. */
+  function applyMode(mode: LightMode) {
+
+    stop();
+
+    const target = store.levels[mode];
+
+    timerId = setInterval(() => {
+
+      const current = device.getCellValue('brightness');
+      const diff = target - current;
+
+      if (Math.abs(diff) <= store.step) {
+        device.setCellValue('brightness', target);
+        stop();
+        return;
+      }
+
+      const direction = diff > 0 ? 1 : -1;
+      device.setCellValue('brightness', current + direction * store.step);
+
+    }, store.intervalMs);
+
+  }
+
+  return {
+
+    device,
+
+    get mode(): LightMode {
+
+      return device.getCellValue('mode') as LightMode;
+
+    },
+
+    set mode(value: LightMode) {
+
+      device.setCellValue('mode', value);
+
+    },
+
+    get brightness(): number {
+      return device.getCellValue('brightness');
+    },
+
+    /** Переключает режим на следующий по кругу. */
+    nextMode() {
+      const nextIndex = (MODES.indexOf(this.mode) + 1) % MODES.length;
+      device.setCellValue('mode', MODES[nextIndex]);
+    },
+
+    applyMode,
+
+  };
+{{/if features.wb20 }}
+{{#if features.wb30 }}
+
+  let transitionId = 0;
+
+  /** Асинхронно и плавно изменяет яркость до целевого уровня выбранного режима. */
+  async function applyModeAsync(mode: LightMode) {
+
+    const currentId = ++transitionId;
+    const target = store.levels[mode];
+
+    while (device.getCellValue('brightness') !== target && currentId === transitionId) {
+
+      await sleep(store.intervalMs);
+
+      if (currentId !== transitionId)
+        return;
+
+      const current = device.getCellValue('brightness');
+      const diff = target - current;
+
+      if (Math.abs(diff) <= store.step) {
+        device.setCellValue('brightness', target);
+        return;
+      }
+
+      device.setCellValue('brightness', current + Math.sign(diff) * store.step);
+
+    }
+
+  }
+
+  return {
+
+    device,
+
+    get mode(): LightMode {
+
+      return device.getCellValue('mode') as LightMode;
+
+    },
+
+    set mode(value: LightMode) {
+
+      device.setCellValue('mode', value);
+
+    },
+
+    get brightness(): number {
+
+      return device.getCellValue('brightness');
+
+    },
+
+    /** Переключает режим на следующий по кругу. */
+    nextMode() {
+
+      const nextIndex = (MODES.indexOf(this.mode) + 1) % MODES.length;
+      device.setCellValue('mode', MODES[nextIndex]);
+
+    },
+
+    applyModeAsync,
+
+  };
+{{/if features.wb30 }}
+
+}

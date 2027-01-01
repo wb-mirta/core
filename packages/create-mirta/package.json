@@ -43,6 +43,7 @@
   },
   "dependencies": {
     "@mirta/basics": "workspace:*",
+    "@mirta/config": "workspace:*",
     "@mirta/i18n": "workspace:*",
     "@mirta/staged-args": "workspace:*",
     "prompts": "^2.4.2",

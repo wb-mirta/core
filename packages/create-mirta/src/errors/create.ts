@@ -51,6 +51,9 @@ export class CreationError extends Error {
   /** Карта кодов ошибок с соответствующими сообщениями. */
   private static readonly codeMappings = {
 
+    'target.unsupported': (target: string) =>
+      t('target.unsupported', { target }),
+
     'load.noTemplates': (templateType: string) =>
       t('load.noTemplates', { type: templateType }),
 

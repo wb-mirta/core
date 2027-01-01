@@ -1,6 +1,11 @@
 import js from '@eslint/js';
 import globals from 'globals';
-import globalsMirta from '@mirta/globals/eslint';
+{{#if features.wb20}}
+import globalsMirta from '@mirta/globals/wb20/eslint';
+{{/if features.wb20}}
+{{#if features.wb30}}
+import globalsMirta from '@mirta/globals/wb30/eslint';
+{{/if features.wb30}}
 import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
 {{#if features.vitest}}
@@ -98,6 +103,24 @@ export default defineConfig([
       '@stylistic/nonblock-statement-body-position': ['error', 'below'],
       '@stylistic/padded-blocks': ['error', {
         'blocks': 'always',
+      }],
+      '@stylistic/list-style': ['error', {
+        singleLine: {
+          spacing: 'never',
+          maxItems: 3,
+        },
+        multiLine: {
+          minItems: 0,
+        },
+        empty: 'ignore',
+        overrides: {
+          '{}': {
+            singleLine: {
+              spacing: 'always',
+            },
+          },
+          'CallExpression': 'off',
+        },
       }],
     },
   },
