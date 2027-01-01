@@ -64,10 +64,21 @@ for (const [callbackId, mode] of CALLBACKS) {
 
     void (async () => {
 
-      while (currentRequest === requestId && backlight.brightness !== target)
-        await changed(backlight.device.getCellId('brightness'), stepTimeout);
+      try {
 
-      if (currentRequest === requestId)
+        while (currentRequest === requestId && backlight.mode === mode && backlight.brightness !== target)
+          await changed(backlight.device.getCellId('brightness'), stepTimeout);
+
+      }
+      catch {
+
+        // По истечении таймаута changed выбрасывает ошибку Error —
+        // перехватываем её, чтобы выйти из цикла,
+        // если яркость перестала меняться.
+
+      }
+
+      if (currentRequest === requestId && backlight.mode === mode)
         bot.sendMessage(chatId, getFormattedStatus(), messageBuilder);
 
     })();

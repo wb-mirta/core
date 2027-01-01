@@ -3,40 +3,29 @@ import chalk from 'chalk';
 
 const finalMessageEn = `\
 ${chalk.green('Welcome to your new wb-rules project!')} 🎉
-Open it in VSCode or your favourite editor and start building.
+Open it in VS Code or another editor and start building.
 
-📚 Documentation:
+📚 Documentation & articles:
 https://dzen.ru/wihome
 
-💡 Mirta is powered entirely by community support.
-To keep the project alive and growing, your help is essential.
-
-💖 A recurring subscription on Boosty is the best way to support:
+💬 Chat with the author, coding help & project support:
 https://boosty.to/wihome
 
-☕ One-time tips are also appreciated:
-https://pay.cloudtips.ru/p/58512cca
-
-⭐ Your star on GitHub helps others discover Mirta:
+⭐ Enjoying the framework? Give it a star on GitHub:
 https://github.com/wb-mirta/core
 
-Thank you for using Mirta!
+Thank you for choosing Mirta!
 `;
+
 const finalMessageRu = `\
 ${chalk.green('Добро пожаловать в ваш новый проект wb-rules!')} 🎉
 Откройте его в VSCode или другом редакторе и начинайте разработку.
 
-📚 Документация:
+📚 Документация и статьи:
 https://dzen.ru/wihome
 
-Мирта развивается только за счёт добровольных взносов.
-Чтобы проект жил и рос — нужна ваша поддержка.
-
-💖 Регулярная подписка на Boosty — лучший способ помочь:
+💬 Чат с автором, помощь по коду и поддержка проекта:
 https://boosty.to/wihome
-
-☕ Также можно поддержать разовым платежом:
-https://pay.cloudtips.ru/p/58512cca
 
 ⭐ Нравится фреймворк? Поставьте ему звёздочку на GitHub:
 https://github.com/wb-mirta/core
